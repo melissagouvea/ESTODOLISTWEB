@@ -486,7 +486,12 @@ def editar(idtarefa):
     if erros:
         return render_template("formulario.html", categorias=CATEGORIAS,
                                 dados=request.form, erros=erros)
-    # Passo 7: gravar no banco aqui
+    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria, data_prazo, prioridade):
+        flash("Tarefa atualizada.")
+    else:
+        flash("Não foi possível atualizar a tarefa.")
+
+    return redirect("/")
 
 
 
