@@ -229,9 +229,12 @@ def logout():
     # SESSION.CLEAR() remove todas as informações armazenadas
     # na sessão atual, encerrando o login.
     session.clear()
-
-    # Depois de sair da conta, redireciona para a página de login.
+    flash("Você saiu do sistema.")
+     # Depois de sair da conta, redireciona para a página de login.
     return redirect("/login")
+
+   
+    
 
 
 # =============================================================
@@ -629,16 +632,6 @@ def editar(idtarefa):
     # Depois de tentar salvar a alteração, redireciona o usuário
     # para a página inicial do sistema.
     # Nela, a lista de tarefas será carregada novamente.
-
-    return redirect("/")
-
-#-----------------------------------------------------------------------
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    flash("Você saiu do sistema.")
-    return redirect("/login")
 
 
 
