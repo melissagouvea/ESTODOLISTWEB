@@ -1,12 +1,54 @@
 <!DOCTYPE html>
+<!-- Informa ao navegador que estamos utilizando HTML5, a versão atual do HTML. -->
+
 <html lang="pt-br">
+<!-- Inicia o documento HTML.
+     O atributo lang="pt-br" informa que o idioma da página é português do Brasil. -->
+
 <head>
+    <!-- Inicia a parte de configurações da página.
+         Essas informações não aparecem diretamente no conteúdo do site. -->
+
     <meta charset="UTF-8">
+    <!-- Define a codificação dos caracteres.
+         UTF-8 permite exibir corretamente acentos, cedilhas e outros caracteres especiais. -->
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Faz a página se adaptar a diferentes tamanhos de tela,
+         como computadores, tablets e celulares. -->
+
     <title>Página não encontrada - EsToDoList</title>
+    <!-- Define o título que aparece na aba do navegador. -->
+
 </head>
+<!-- Encerra a área de configurações da página. -->
+
 <body>
+    <!-- Inicia o corpo da página.
+         Tudo que estiver aqui poderá aparecer visualmente para o usuário. -->
+
     <img src="{{url_for('static',filename='img/erro404.jfif')}}">
-    <p><a href= "/">Voltar para a Página Inicial</a></p>
+    <!-- Exibe uma imagem na página.
+         src indica o caminho da imagem.
+         url_for() é uma função do Flask que gera o endereço de um arquivo.
+         'static' indica que estamos buscando um arquivo da pasta static.
+         filename='img/erro404.jfif' indica que a imagem está dentro
+         da pasta img e possui o nome erro404.jfif. -->
+
+    <p>
+        <!-- Inicia um parágrafo. -->
+
+        <a href= "/">Voltar para a Página Inicial</a>
+        <!-- Cria um link clicável.
+             href="/" indica que o destino do link é a rota principal do site.
+             Quando o usuário clicar, será direcionado para a página inicial.
+             O texto entre as tags é o que aparece na tela. -->
+
+    </p>
+    <!-- Encerra o parágrafo. -->
+
 </body>
+<!-- Encerra o corpo da página. -->
+
 </html>
+<!-- Encerra o documento HTML. -->

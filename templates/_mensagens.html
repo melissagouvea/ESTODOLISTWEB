@@ -1,9 +1,50 @@
+{# Inicia um bloco with do Jinja2.
+   Esse bloco permite criar uma variável temporária chamada mensagens.
+   get_flashed_messages() é uma função do Flask que recupera
+   as mensagens temporárias armazenadas pela função flash(). #}
+
 {% with mensagens = get_flashed_messages() %}
+
+    {# Verifica se a variável mensagens possui alguma mensagem.
+       Se houver pelo menos uma mensagem, o conteúdo do if será executado.
+       Se estiver vazia, nada será exibido. #}
+
     {% if mensagens %}
+
+        {# Cria uma div para organizar e estilizar a área das mensagens.
+           max-w-5xl: define a largura máxima.
+           mx-auto: centraliza a div horizontalmente.
+           px-4: adiciona espaçamento interno nas laterais.
+           pt-4: adiciona espaçamento interno na parte superior.
+           space-y-2: adiciona espaço vertical entre os elementos filhos. #}
+
         <div class="max-w-5xl mx-auto px-4 pt-4 space-y-2">
+
+            {# Inicia um laço de repetição.
+               Ele percorre todas as mensagens armazenadas na variável mensagens.
+               A cada repetição, uma mensagem é atribuída à variável m. #}
+
             {% for m in mensagens %}
-                <p class="bg-indigo-100 text-indigo-800 rounded-lg px-3 py-2">{{ m }}</p>
+
+                {# Exibe a mensagem atual dentro de um parágrafo.
+                   bg-indigo-100: define um fundo roxo/azulado claro.
+                   text-indigo-800: define a cor do texto.
+                   rounded-lg: arredonda os cantos.
+                   px-3: adiciona espaçamento interno horizontal.
+                   py-2: adiciona espaçamento interno vertical.
+                   {{ m }}: exibe o conteúdo da mensagem atual. #}
+
+                <p class="bg-indigo-100 text-indigo-800 rounded-lg px-3 py-2">
+                    {{ m }}
+                </p>
+
+            {# Encerra o laço de repetição for. #}
             {% endfor %}
+
         </div>
+
+    {# Encerra a condição if. #}
     {% endif %}
+
+{# Encerra o bloco with. #}
 {% endwith %}

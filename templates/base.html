@@ -1,23 +1,114 @@
 <!DOCTYPE html>
+<!-- Informa ao navegador que o documento utiliza HTML5. -->
+
 <html lang="pt-br">
+<!-- Inicia o documento HTML.
+     lang="pt-br" informa que o idioma principal da página é português do Brasil. -->
+
 <head>
+    <!-- Inicia a área de configurações do documento.
+         Aqui ficam informações que o navegador utiliza para interpretar a página. -->
+
     <meta charset="UTF-8">
+    <!-- Define a codificação dos caracteres.
+         Permite que o navegador exiba corretamente acentos, cedilhas e caracteres especiais. -->
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Faz com que a página se adapte ao tamanho da tela do dispositivo.
+         width=device-width utiliza a largura da tela como referência.
+         initial-scale=1.0 define o zoom inicial como 100%. -->
+
     <script src="https://cdn.tailwindcss.com"></script>
-     <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+    <!-- Importa o Tailwind CSS por meio de um CDN.
+         O Tailwind é utilizado para estilizar os elementos HTML por meio de classes.
+         Isso permite definir cores, tamanhos, espaçamentos, alinhamentos e outros estilos. -->
+
+    <link rel="stylesheet" href="{{url_for('static',filename='style.css')}}">
+    <!-- Conecta o arquivo CSS personalizado do projeto.
+         rel="stylesheet" informa que o arquivo é uma folha de estilos.
+         href indica o caminho do arquivo.
+         url_for('static', filename='style.css') utiliza uma função do Flask
+         para localizar o arquivo style.css dentro da pasta static. -->
+
     <title>{%block title%} EsToDoList {%endblock%}</title>
+    <!-- Define o título que aparece na aba do navegador.
+
+         block title inicia um bloco chamado title.
+         EsToDoList é o título padrão, utilizado quando uma página filha
+         não define outro conteúdo para esse bloco.
+         endblock encerra o bloco.
+
+         Outras páginas podem substituir esse título usando o mesmo bloco. -->
+
 </head>
+<!-- Encerra a área de configurações do documento. -->
+
 <body class="bg-slate-100 text-slate-800 min-h-screen">
+    <!-- Inicia o corpo da página, onde fica o conteúdo visível.
+
+         bg-slate-100: define um fundo cinza bem claro.
+         text-slate-800: define a cor principal dos textos.
+         min-h-screen: estabelece uma altura mínima equivalente à altura da tela. -->
+
     <header class="bg-indigo-600 text-white">
+        <!-- Cria o cabeçalho do site.
+
+             header é uma tag semântica utilizada para representar o cabeçalho.
+             bg-indigo-600 define o fundo roxo/azulado.
+             text-white deixa os textos do cabeçalho brancos. -->
+
         <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+            <!-- Cria uma área para organizar os elementos internos do cabeçalho.
+
+                 max-w-5xl: define uma largura máxima para o conteúdo.
+                 mx-auto: centraliza a área horizontalmente.
+                 px-4: adiciona espaçamento interno nas laterais.
+                 py-4: adiciona espaçamento interno em cima e embaixo.
+                 flex: ativa o Flexbox para organizar os elementos.
+                 items-center: alinha os elementos verticalmente ao centro.
+                 justify-between: distribui os elementos horizontalmente,
+                 colocando espaço entre eles. -->
+
             <h1 class="text-xl md:text-3xl font-bold">EsToDoList</h1>
+            <!-- Exibe o nome do sistema como título principal.
+
+                 h1 representa o título de maior importância da página.
+                 text-xl: define o tamanho do texto em telas menores.
+                 md:text-3xl: aumenta o tamanho do texto em telas médias ou maiores.
+                 font-bold: deixa o texto em negrito. -->
+
         </div>
-       
+        <!-- Fecha a div que organiza o conteúdo do cabeçalho. -->
+
     </header>
+    <!-- Encerra o cabeçalho do site. -->
 
     {% include "_mensagens.html" %}
+    <!-- Inclui o conteúdo do arquivo _mensagens.html nesta página.
+
+         include é um comando do Jinja2 utilizado para reutilizar outro template.
+         Nesse caso, ele carrega o arquivo responsável por exibir mensagens
+         do sistema, como avisos de sucesso, erros ou confirmações.
+
+         O underline no início do nome é apenas uma convenção de nomenclatura.
+         Ele não altera o funcionamento do arquivo. -->
+
     {%block content%}
+    <!-- Inicia o bloco chamado content.
+
+         Esse bloco funciona como um espaço reservado para o conteúdo principal
+         de cada página que utiliza o base.html.
+
+         Por exemplo, o login.html coloca seu formulário nesse espaço,
+         enquanto o index.html coloca a lista de tarefas. -->
+
     {%endblock%}
-    
+    <!-- Encerra o bloco content.
+         O conteúdo definido pelas outras páginas será inserido entre
+         block content e endblock. -->
+
 </body>
+<!-- Encerra o corpo da página. -->
+
 </html>
+<!-- Encerra o documento HTML. -->

@@ -1,31 +1,59 @@
+{# Informa que este arquivo utiliza a estrutura principal do site, definida em base.html #}
 {% extends "base.html" %}
+
+{# Define o título que aparecerá na aba do navegador #}
 {% block title %}Login | EsToDoList{% endblock %}
 
+{# Inicia o bloco que será inserido na área de conteúdo do base.html #}
 {% block content %}
+
+  {# Área principal da página de login #}
   <main class="max-w-sm mx-auto px-4 py-10">
+
+    {# Formulário de login: envia os dados para a rota /login usando o método POST #}
     <form action="/login" method="post"
           class="bg-white rounded-xl shadow p-6 space-y-4">
+
+      {# Título apresentado ao usuário #}
       <h2 class="text-xl font-bold">Entre com suas credenciais</h2>
 
+      {# Verifica se existe alguma mensagem de erro enviada pelo Flask #}
       {% if msgerro %}
+
+        {# Exibe a mensagem de erro, caso ela exista #}
         <p class="bg-red-100 text-red-700 rounded-lg px-3 py-2">{{ msgerro }}</p>
+
+      {# Encerra a condição if #}
       {% endif %}
 
+      {# Rótulo do campo de e-mail; o for conecta o texto ao input de id="email" #}
       <label for="email" class="block text-sm font-medium">E-mail</label>
+
+      {# Campo para digitar o e-mail #}
       <input type="email" id="email" name="email" required
         class="w-full border rounded-lg px-3 py-3
                focus:outline-none focus:ring-2 focus:ring-indigo-400">
 
+      {# Rótulo do campo de senha; o for conecta o texto ao input de id="senha" #}
       <label for="senha" class="block text-sm font-medium">Senha</label>
+
+      {# Campo para digitar a senha; o tipo password oculta os caracteres digitados #}
       <input type="password" id="senha" name="senha" required
         class="w-full border rounded-lg px-3 py-3
                focus:outline-none focus:ring-2 focus:ring-indigo-400">
 
+      {# Botão que envia os dados preenchidos no formulário #}
       <button type="submit"
         class="w-full bg-indigo-600 text-white rounded-lg
                px-4 py-3 font-semibold hover:bg-indigo-700">
         Entrar
       </button>
+
+    {# Fecha o formulário #}
     </form>
+
+  {# Fecha a área principal #}
   </main>
+
+{# Encerra o bloco de conteúdo do Jinja2 #}
 {% endblock %}
