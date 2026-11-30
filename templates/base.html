@@ -77,7 +77,7 @@
                  md:text-3xl: aumenta o tamanho do texto em telas médias ou maiores.
                  font-bold: deixa o texto em negrito. -->
 
-                 {% if session.logado %}
+                 {% if session.get("login") %}
                     <a href="/logout" class="text-sm underline">Sair</a>
                  {% endif %}
         </div>
