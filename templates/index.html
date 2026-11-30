@@ -1,87 +1,488 @@
+
+{# ============================================================
+   1. HERANÇA DO TEMPLATE
+   ============================================================ #}
+
 {% extends "base.html" %}
-{% block title %}Minhas tarefas | EsToDoList{% endblock %}
+{# Utiliza a estrutura do arquivo base.html.
+   Assim, aproveita elementos já existentes, como cabeçalho,
+   menu e configurações gerais do sistema. #}
+
+
+{# Define o título que aparecerá na aba do navegador. #}
+{% block title %}
+    Minhas tarefas | EsToDoList
+{% endblock %}
+
+
+{# ============================================================
+   2. INÍCIO DO CONTEÚDO PRINCIPAL
+   ============================================================ #}
 
 {% block content %}
+
   <main class="max-w-5xl mx-auto px-4 py-6">
+
+    {# MAIN representa o conteúdo principal da página.
+
+       max-w-5xl: limita a largura máxima.
+       mx-auto: centraliza o conteúdo horizontalmente.
+       px-4: adiciona espaçamento interno horizontal.
+       py-6: adiciona espaçamento interno vertical. #}
+
+
+    {# ========================================================
+       3. CABEÇALHO DA LISTA DE TAREFAS
+       ======================================================== #}
+
     <div class="flex items-center justify-between mb-4">
-    <h2 class="text-2xl font-bold">Minhas tarefas</h2>
-    <a href="/adicionar"
+
+      {# DIV agrupa o título e o botão de adicionar.
+
+         flex: organiza os elementos em uma linha.
+         items-center: alinha os elementos verticalmente.
+         justify-between: coloca um elemento em cada extremidade.
+         mb-4: adiciona margem inferior. #}
+
+
+      <h2 class="text-2xl font-bold">
+        Minhas tarefas
+      </h2>
+
+      {# H2 apresenta o título da página.
+         text-2xl: aumenta o tamanho do texto.
+         font-bold: deixa o texto em negrito. #}
+
+
+      <a href="/adicionar"
         class="px-4 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">
-         + Nova tarefa
-    </a>
-</div>
+
+        + Nova tarefa
+
+      </a>
+
+      {# Cria um link para a rota /adicionar.
+
+         Quando clicado, direciona o usuário para o formulário
+         de cadastro de uma nova tarefa.
+
+         hover:bg-indigo-700: altera a cor do botão quando
+         o usuário passa o mouse sobre ele. #}
+
+    </div>
+
+
+    {# ========================================================
+       4. LISTAGEM DAS TAREFAS
+       ======================================================== #}
+
     <ul class="space-y-3">
+
+      {# UL cria uma lista não ordenada.
+         space-y-3 adiciona espaçamento entre os elementos da lista. #}
+
+
       {% for tarefa in tarefas %}
+
+      {# FOR percorre todos os elementos da variável tarefas.
+
+         tarefas foi enviada pelo Flask através de:
+         render_template("index.html", tarefas=tarefas).
+
+         A cada repetição, uma tarefa é armazenada na variável tarefa.
+         Assim, o sistema consegue exibir todas as tarefas cadastradas. #}
+
+
       <li class="bg-white rounded-xl shadow p-4 flex flex-col gap-3
                  sm:flex-row sm:items-center sm:justify-between">
+
+        {# LI representa um item da lista, ou seja, uma tarefa.
+
+           bg-white: fundo branco.
+           rounded-xl: arredonda os cantos.
+           shadow: adiciona sombra.
+           p-4: espaçamento interno.
+           flex-col: organiza os elementos em coluna.
+           gap-3: adiciona espaço entre os elementos.
+
+           sm:flex-row: em telas maiores, organiza em linha.
+           sm:items-center: alinha verticalmente.
+           sm:justify-between: distribui os elementos nas extremidades. #}
+
+
+        {# ====================================================
+           5. INFORMAÇÕES PRINCIPAIS DA TAREFA
+           ==================================================== #}
+
         <div class="space-y-2 sm:flex-1">
+
+          {# Agrupa o nome, a descrição e os detalhes da tarefa.
+             space-y-2 adiciona espaçamento vertical.
+             sm:flex-1 permite ocupar o espaço disponível em telas maiores. #}
+
+
+          {# ---------------- NOME DA TAREFA ---------------- #}
+
           <span class="block font-medium
+
             {% if tarefa.status == "Concluída" %}
               line-through text-slate-400
             {% endif %}">
+
             {{ tarefa.nome_tarefa }}
+
           </span>
+
+          {# SPAN exibe o nome da tarefa.
+
+             {{ tarefa.nome_tarefa }} recupera o nome armazenado
+             no banco de dados.
+
+             IF verifica se o status da tarefa é "Concluída".
+
+             Se for verdadeiro:
+             line-through: risca o texto.
+             text-slate-400: deixa o texto acinzentado.
+
+             ENDIF encerra a condição.
+
+             Isso cria uma indicação visual de que a tarefa foi concluída. #}
+
+
+          {# ---------------- DESCRIÇÃO ---------------- #}
+
           {% if tarefa.descricao %}
-            <p class="text-sm text-slate-600">{{ tarefa.descricao }}</p>
+
+            <p class="text-sm text-slate-600">
+              {{ tarefa.descricao }}
+            </p>
+
           {% endif %}
+
+          {# IF verifica se a tarefa possui uma descrição.
+
+             Se existir uma descrição, ela será exibida dentro de P.
+             Se estiver vazia, esse parágrafo não aparecerá.
+
+             text-sm: diminui o tamanho da fonte.
+             text-slate-600: define a cor do texto. #}
+
+
+          {# ==================================================
+             6. CATEGORIA, PRAZO, PRIORIDADE E STATUS
+             ================================================== #}
+
           <div class="flex flex-wrap items-center gap-2 text-sm">
+
+            {# DIV agrupa as informações complementares da tarefa.
+
+               flex: organiza os elementos em linha.
+               flex-wrap: permite quebrar a linha quando necessário.
+               items-center: alinha os elementos verticalmente.
+               gap-2: adiciona espaçamento entre eles.
+               text-sm: define um tamanho menor para o texto. #}
+
+
+            {# ---------------- CATEGORIA ---------------- #}
+
             <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700">
+
               {{ tarefa.categoria }}
+
             </span>
+
+            {# Exibe a categoria da tarefa.
+               O valor é recuperado através de tarefa.categoria.
+
+               rounded-full: deixa o elemento arredondado,
+               criando uma aparência de etiqueta. #}
+
+
+            {# ---------------- PRAZO ---------------- #}
+
             <span class="text-slate-500">
+
               {{ tarefa.data_prazo.strftime("%d/%m/%Y") }}
+
             </span>
+
+            {# Exibe a data de prazo da tarefa.
+
+               STRFTIME formata uma data para um formato específico.
+
+               %d: representa o dia.
+               %m: representa o mês.
+               %Y: representa o ano com quatro dígitos.
+
+               Exemplo:
+               2026-11-30 será exibido como 30/11/2026. #}
+
+
+            {# ==================================================
+               7. EXIBIÇÃO DA PRIORIDADE
+               ================================================== #}
+
             <span class="px-2 py-1 rounded-full
-              {% if tarefa.prioridade == "ALTA" %}bg-red-100 text-red-700
-              {% elif tarefa.prioridade == "MEDIA" %}bg-amber-100 text-amber-700
-              {% else %}bg-green-100 text-green-700{% endif %}">
-              Prioridade
-              {% if tarefa.prioridade == "ALTA" %}Alta
-              {% elif tarefa.prioridade == "MEDIA" %}Média
-              {% else %}Baixa{% endif %}
-            </span>
-            <span class="px-2 py-1 rounded-full
-              {% if tarefa.status == "Concluída" %}
-                bg-indigo-100 text-indigo-700
-              {% elif tarefa.status == "Não realizada" %}
-                border border-red-300 text-red-700
+
+              {% if tarefa.prioridade == "ALTA" %}
+                bg-red-100 text-red-700
+
+              {% elif tarefa.prioridade == "MEDIA" %}
+                bg-amber-100 text-amber-700
+
               {% else %}
-                bg-slate-200 text-slate-700
+                bg-green-100 text-green-700
+
               {% endif %}">
-              {{ tarefa.status }}
-            </span>
-          </div>
-        </div>
-        <div class="flex gap-2">
-          {% if tarefa.status != "Concluída" %}
-          <form action="/concluir/{{tarefa.idtarefa}}" method="post"
-                class="flex-1 sm:flex-none">
-              <button type="submit"
-               class="w-full px-4 py-3 rounded-lg bg-green-100 text-green-700"> Concluír
-              </button>
-              </form>
+
+              Prioridade
+
+              {% if tarefa.prioridade == "ALTA" %}
+                Alta
+
+              {% elif tarefa.prioridade == "MEDIA" %}
+                Média
+
+              {% else %}
+                Baixa
+
               {% endif %}
 
-              <a href="/editar/{{ tarefa.idtarefa }}"
-                class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">Editar</a>
-                
-              <a href="/excluir/{{ tarefa.idtarefa }}"
-                 class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center
-                        bg-red-100 text-red-700">
-                        Excluír
-                        </a>
+            </span>
+
+            {# Exibe a prioridade da tarefa e altera sua aparência
+               conforme o valor armazenado no banco.
+
+               PRIMEIRO IF:
+               Se a prioridade for ALTA, utiliza fundo vermelho.
+
+               ELIF:
+               Se for MEDIA, utiliza fundo amarelo.
+
+               ELSE:
+               Se não for ALTA nem MEDIA, utiliza fundo verde,
+               representando a prioridade BAIXA.
+
+               A segunda condição faz a mesma verificação,
+               mas define qual palavra será exibida ao usuário. #}
+
+
+            {# ==================================================
+               8. EXIBIÇÃO DO STATUS
+               ================================================== #}
+
+            <span class="px-2 py-1 rounded-full
+
+              {% if tarefa.status == "Concluída" %}
+
+                bg-indigo-100 text-indigo-700
+
+              {% elif tarefa.status == "Não realizada" %}
+
+                border border-red-300 text-red-700
+
+              {% else %}
+
+                bg-slate-200 text-slate-700
+
+              {% endif %}">
+
+              {{ tarefa.status }}
+
+            </span>
+
+            {# Exibe o status atual da tarefa.
+
+               IF:
+               Se estiver Concluída, utiliza fundo azul-claro.
+
+               ELIF:
+               Se estiver Não realizada, utiliza uma borda vermelha.
+
+               ELSE:
+               Para os demais status, utiliza fundo cinza.
+
+               {{ tarefa.status }} exibe o texto correspondente
+               ao status armazenado no banco de dados. #}
+
+          </div>
+
         </div>
+
+
+        {# ====================================================
+           9. BOTÕES DE AÇÃO DA TAREFA
+           ==================================================== #}
+
+        <div class="flex gap-2">
+
+          {# Agrupa os botões responsáveis pelas ações da tarefa.
+             flex organiza os botões em linha.
+             gap-2 adiciona espaço entre eles. #}
+
+
+          {# ---------------- CONCLUIR TAREFA ---------------- #}
+
+          {% if tarefa.status != "Concluída" %}
+
+          <form action="/concluir/{{tarefa.idtarefa}}" method="post"
+                class="flex-1 sm:flex-none">
+
+              {# Verifica se a tarefa AINDA NÃO está concluída.
+
+                 != significa DIFERENTE.
+
+                 Se o status for diferente de "Concluída",
+                 o botão de concluir será exibido.
+
+                 ACTION define a rota que receberá a solicitação.
+                 {{ tarefa.idtarefa }} identifica qual tarefa será concluída.
+
+                 METHOD="POST" envia a solicitação ao Flask.
+
+                 flex-1: permite ocupar o espaço disponível.
+                 sm:flex-none: remove essa expansão em telas maiores. #}
+
+
+              <button type="submit"
+               class="w-full px-4 py-3 rounded-lg bg-green-100 text-green-700">
+
+                Concluír
+
+              </button>
+
+              {# BUTTON cria o botão de conclusão.
+
+                 type="submit" envia o formulário quando clicado.
+
+                 O Flask recebe o ID e executa a função concluir(),
+                 que tenta alterar o status da tarefa no banco de dados.
+
+                 w-full: ocupa toda a largura disponível.
+                 bg-green-100: fundo verde-claro.
+                 text-green-700: texto verde. #}
+
+          </form>
+
+          {% endif %}
+
+          {# ENDIF encerra a condição.
+             Se a tarefa já estiver concluída, o formulário e
+             o botão de concluir não serão exibidos. #}
+
+
+          {# ---------------- EDITAR TAREFA ---------------- #}
+
+          <a href="/editar/{{ tarefa.idtarefa }}"
+             class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">
+
+            Editar
+
+          </a>
+
+          {# Cria um link para editar uma tarefa específica.
+
+             /editar/ seguido do ID identifica qual tarefa será editada.
+
+             O Flask recebe esse ID e pode recuperar os dados
+             da tarefa para preencher o formulário de edição.
+
+             text-center: centraliza o texto.
+             bg-amber-100: fundo amarelo-claro.
+             text-amber-800: texto amarelo-escuro. #}
+
+
+          {# ---------------- EXCLUIR TAREFA ---------------- #}
+
+          <a href="/excluir/{{ tarefa.idtarefa }}"
+             class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center
+                    bg-red-100 text-red-700">
+
+            Excluír
+
+          </a>
+
+          {# Cria um link para a rota de exclusão.
+
+             {{ tarefa.idtarefa }} identifica a tarefa selecionada.
+
+             Ao clicar, o usuário é direcionado para a rota /excluir/ID.
+             Nessa rota, o Flask apresenta a tela de confirmação
+             antes de executar a exclusão.
+
+             bg-red-100: fundo vermelho-claro.
+             text-red-700: texto vermelho. #}
+
+
+        </div>
+
       </li>
+
+      {# Fecha o item da lista.
+         Cada repetição do FOR gera um novo LI com os dados
+         de uma tarefa diferente. #}
+
+
       {% else %}
+
+      {# ELSE do FOR é executado quando a lista tarefas está vazia.
+         Ou seja, quando não existe nenhuma tarefa para exibir. #}
+
+
       <li class="bg-white rounded-xl shadow p-6 text-center text-slate-500">
+
         Nenhuma tarefa por aqui. Que tal adicionar a primeira?
+
       </li>
+
+      {# Exibe uma mensagem informando que ainda não existem tarefas.
+         Essa mensagem aparece no lugar da lista de tarefas. #}
+
+
       {% endfor %}
+
+      {# END FOR encerra o laço de repetição.
+         Depois de percorrer todas as tarefas, a listagem termina. #}
+
     </ul>
 
+
+    {# ========================================================
+       10. CONTADOR DE TAREFAS PENDENTES
+       ======================================================== #}
+
     <p class="mt-4 text-sm text-slate-500">
+
       {{ tarefas | selectattr("status", "equalto", "Pendente") | list | length }}
+
       tarefas pendentes
+
     </p>
+
+    {# Exibe a quantidade de tarefas que ainda estão pendentes.
+
+       SELECTATTR:
+       Filtra a lista e seleciona somente as tarefas
+       que possuem o atributo status igual a "Pendente".
+
+       "status": indica qual atributo será analisado.
+
+       "equalto": verifica se o valor é igual ao informado.
+
+       "Pendente": é o status que estamos procurando.
+
+       LIST:
+       Transforma o resultado filtrado em uma lista.
+
+       LENGTH:
+       Conta quantos elementos existem nessa lista.
+
+       Portanto, essa expressão conta somente as tarefas
+       cujo status é exatamente "Pendente". #}
+
+
   </main>
+
 {% endblock %}
+
+{# END BLOCK finaliza o bloco de conteúdo da página. #}
