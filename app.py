@@ -1,225 +1,312 @@
-# Importa date, que permite trabalhar com datas.
+
+# =============================================================
+# 1. IMPORTAÇÕES
+# =============================================================
+
+# Importa date, utilizada para trabalhar com datas.
+# Permite comparar datas e verificar se um prazo está no passado.
 from datetime import date
 
-# Importa as ferramentas necessárias do Flask:
+# Importa recursos do Flask:
 # Flask: cria a aplicação.
-# render_template: exibe páginas HTML.
-# request: recebe informações enviadas pelos formulários.
-# session: armazena informações da sessão do usuário.
-# redirect: redireciona o usuário para outra rota.
-# flash: armazena mensagens temporárias para exibição.
+# render_template: carrega e exibe arquivos HTML.
+# request: recebe informações enviadas pelo usuário.
+# session: armazena informações da sessão, como o login.
+# redirect: redireciona o usuário para outra página.
+# flash: cria mensagens temporárias de sucesso ou erro.
 from flask import Flask, render_template, request, session, redirect, flash
 
-# Importa funções responsáveis por consultar e inserir tarefas no banco de dados.
-from database import (consultar_tarefas, inserir_tarefa, buscar_tarefa, concluir_tarefa, apagar_tarefa)
+# Importa funções do arquivo database.py.
+# Essas funções são responsáveis por conversar com o banco de dados.
+# consultar_tarefas: consulta todas as tarefas.
+# inserir_tarefa: cadastra uma nova tarefa.
+# buscar_tarefa: procura uma tarefa pelo seu ID.
+# concluir_tarefa: altera o status de uma tarefa.
+# apagar_tarefa: exclui uma tarefa.
+from database import (
+    consultar_tarefas,
+    inserir_tarefa,
+    buscar_tarefa,
+    concluir_tarefa,
+    apagar_tarefa
+)
 
+
+# =============================================================
+# 2. CONFIGURAÇÕES INICIAIS
+# =============================================================
 
 # Cria a aplicação Flask.
-# __name__ identifica o arquivo principal da aplicação.
+# __name__ identifica o módulo atual e ajuda o Flask
+# a localizar arquivos e recursos da aplicação.
 app = Flask(__name__)
 
-# Chave secreta necessária para proteger e utilizar as sessões do Flask.
+# Define uma chave secreta utilizada pelo Flask para proteger
+# os dados da sessão e permitir o funcionamento do flash.
 app.secret_key = "senai"
 
-
-# Define o e-mail e a senha do administrador.
+# Define as credenciais utilizadas pelo administrador.
+# São as informações que serão comparadas no momento do login.
 ADM_EMAIL = "123@gmail.com"
 ADM_SENHA = "123"
 
-# Cria uma lista com as categorias disponíveis para as tarefas.
-CATEGORIAS = ["Escola", "Trabalho", "Projetos", "Pessoal", "Saúde", "Outros"]
+# Cria uma lista com todas as categorias disponíveis.
+# Essa lista será utilizada no formulário de cadastro e edição.
+CATEGORIAS = [
+    "Escola",
+    "Trabalho",
+    "Projetos",
+    "Pessoal",
+    "Saúde",
+    "Outros"
+]
 
 
-# ---------------------------------------------------------
-# FUNÇÃO DE VALIDAÇÃO DAS TAREFAS
-# ---------------------------------------------------------
+# =============================================================
+# 3. FUNÇÃO DE VALIDAÇÃO DAS TAREFAS
+# =============================================================
 
-# Recebe as informações da tarefa e verifica se estão corretas.
+# Define uma função que recebe os cinco dados de uma tarefa.
+# Sua responsabilidade é verificar se as informações estão corretas.
 def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
 
-    # Cria uma lista vazia para armazenar os erros encontrados.
+    # Cria uma lista vazia.
+    # Nela serão armazenadas todas as mensagens de erro encontradas.
     erros = []
 
-    # Verifica se o nome tem menos de 5 caracteres,
-    # mais de 30 caracteres ou contém somente números.
+    # LEN() conta a quantidade de caracteres.
+    # ISDIGIT() verifica se o conteúdo é formado somente por números.
+    # Se o nome tiver menos de 5 caracteres, mais de 30
+    # ou for composto somente por números, será considerado inválido.
     if len(nome) < 5 or len(nome) > 30 or nome.isdigit():
+
+        # APPEND() adiciona uma mensagem ao final da lista de erros.
         erros.append("Nome: de 5 a 30 caracteres, não só números.")
 
-    # Verifica se a descrição ultrapassa 100 caracteres.
+    # Verifica se a descrição ultrapassa o limite de 100 caracteres.
     if len(descricao) > 100:
+
+        # Se ultrapassar, adiciona uma mensagem à lista de erros.
         erros.append("Descrição: no máximo 100 caracteres.")
 
-    # Verifica se a categoria tem menos de 5 caracteres,
-    # mais de 30 caracteres ou contém somente números.
+    # Verifica se a categoria possui menos de 5 caracteres,
+    # mais de 30 caracteres ou se contém somente números.
     if len(categoria) < 5 or len(categoria) > 30 or categoria.isdigit():
+
+        # Adiciona a mensagem correspondente à lista de erros.
         erros.append("Categoria: de 5 a 30 caracteres, não só números.")
 
-    # Verifica se a prioridade é uma das três opções permitidas.
+    # Verifica se a prioridade está entre as três opções permitidas.
+    # NOT IN significa que o valor NÃO pertence à sequência informada.
     if prioridade not in ("ALTA", "MEDIA", "BAIXA"):
+
+        # Se a prioridade não for válida, registra o erro.
         erros.append("Prioridade inválida.")
 
-    # Tenta converter o prazo recebido em uma data válida.
+    # TRY indica que o Python tentará executar um código
+    # que pode gerar algum erro durante a execução.
     try:
+
+        # FROMISOFORMAT transforma o texto recebido em uma data.
+        # O formato esperado é AAAA-MM-DD.
         data = date.fromisoformat(prazo)
 
-        # Verifica se a data informada é anterior à data atual.
+        # TODAY() retorna a data atual.
+        # Compara a data informada com a data de hoje.
+        # Se o prazo for anterior ao dia atual, será inválido.
         if data < date.today():
+
+            # Adiciona o erro à lista.
             erros.append("Prazo: a data não pode ser no passado")
 
-    # Caso a conversão da data apresente erro, executa este bloco.
+    # EXCEPT captura um erro específico.
+    # VALUEERROR acontece quando o texto não pode ser convertido
+    # em uma data válida pelo fromisoformat().
     except ValueError:
+
+        # Informa que o usuário precisa fornecer uma data válida.
         erros.append("Prazo: informe uma data válida")
 
-    # Devolve a lista com os erros encontrados.
-    # Se estiver vazia, significa que não existem erros.
+    # RETURN devolve o resultado da função.
+    # Se a lista estiver vazia, significa que não foram encontrados erros.
+    # Se possuir mensagens, significa que existem dados inválidos.
     return erros
 
 
-# ---------------------------------------------------------
-# ROTA DA PÁGINA INICIAL
-# ---------------------------------------------------------
+# =============================================================
+# 4. ROTA DA PÁGINA INICIAL
+# =============================================================
 
-# Define a rota "/" como endereço da página inicial.
+# ROUTE define o endereço que será acessado no navegador.
+# "/" representa a página inicial do sistema.
 @app.route("/")
 def index():
 
-    # Verifica se a chave "login" não existe na sessão.
-    # Se não existir, significa que o usuário não está logado.
+    # Verifica se a chave "login" NÃO está presente na sessão.
+    # Isso significa que o usuário ainda não realizou o login.
     if "login" not in session:
 
-        # Redireciona o usuário para a página de login.
+        # REDIRECT redireciona o usuário para a página de login.
         return redirect("/login")
 
-    # Consulta as tarefas armazenadas no banco de dados.
+    # Chama a função consultar_tarefas(), que está no arquivo database.py.
+    # O resultado da consulta é armazenado na variável tarefas.
     tarefas = consultar_tarefas()
 
-    # Envia as tarefas para o arquivo index.html.
+    # RENDER_TEMPLATE carrega o arquivo index.html.
+    # Também envia a variável tarefas para o HTML.
+    # Assim, a página consegue exibir as tarefas consultadas.
     return render_template("index.html", tarefas=tarefas)
 
 
-# ---------------------------------------------------------
-# ROTA DE LOGIN
-# ---------------------------------------------------------
+# =============================================================
+# 5. ROTA DE LOGIN
+# =============================================================
 
-# Define a rota "/login" e permite requisições GET e POST.
+# Define a rota "/login".
+# METHODS permite dois tipos de requisição:
+# GET: acessar e visualizar a página.
+# POST: enviar os dados preenchidos no formulário.
 @app.route("/login", methods=["GET", "POST"])
 def login():
 
-    # Verifica se o usuário já está logado.
+    # Verifica se a chave "login" já existe na sessão.
+    # Se existir, significa que o usuário já está autenticado.
     if "login" in session:
-
-        # Se já estiver logado, redireciona para a página inicial.
-        return redirect("/")
-
-    # Verifica se a requisição é GET.
-    if request.method == "GET":
-
-        # Exibe a página de login.
-        return render_template("login.html")
-
-    # Se não for GET, será tratada como POST.
-    # Obtém o e-mail digitado no formulário.
-    email = request.form.get("email")
-
-    # Obtém a senha digitada no formulário.
-    senha = request.form.get("senha")
-
-    # Compara os dados informados com os dados do administrador.
-    if email == ADM_EMAIL and senha == ADM_SENHA:
-
-        # Cria a chave "login" na sessão e atribui o valor True.
-        session["login"] = True
 
         # Redireciona o usuário para a página inicial.
         return redirect("/")
 
+    # REQUEST.METHOD identifica o tipo de requisição recebida.
+    # Aqui verificamos se o usuário está apenas acessando a página.
+    if request.method == "GET":
+
+        # Exibe o arquivo login.html.
+        return render_template("login.html")
+
+    # Se a requisição não for GET, será tratada como POST.
+    # REQUEST.FORM acessa os dados enviados pelo formulário.
+
+    # GET("email") recupera o conteúdo do campo chamado email.
+    email = request.form.get("email")
+
+    # Recupera o conteúdo do campo chamado senha.
+    senha = request.form.get("senha")
+
+    # Compara o e-mail e a senha digitados com as credenciais
+    # definidas nas variáveis ADM_EMAIL e ADM_SENHA.
+    if email == ADM_EMAIL and senha == ADM_SENHA:
+
+        # SESSION armazena informações durante a navegação.
+        # Cria a chave "login" e atribui o valor True.
+        # Isso indica que o usuário está autenticado.
+        session["login"] = True
+
+        # Após o login correto, redireciona para a página inicial.
+        return redirect("/")
+
+    # ELSE executa quando a condição do IF é falsa.
     else:
-        # Se os dados estiverem incorretos, exibe novamente
-        # a página de login com uma mensagem de erro.
+
+        # Se o e-mail ou a senha estiverem incorretos,
+        # exibe novamente o formulário de login.
+        # MSGERRO envia uma mensagem para o arquivo login.html.
         return render_template(
             "login.html",
             msgerro="ERRO: Email OU Senha INCORRETOS!"
         )
 
 
-# ---------------------------------------------------------
-# ROTA DE LOGOUT
-# ---------------------------------------------------------
+# =============================================================
+# 6. ROTA DE LOGOUT
+# =============================================================
 
-# Define a rota responsável por sair da conta.
+# Define a rota responsável por encerrar a sessão do usuário.
 @app.route("/logout")
 def logout():
 
-    # Limpa todas as informações armazenadas na sessão.
+    # SESSION.CLEAR() remove todas as informações armazenadas
+    # na sessão atual, encerrando o login.
     session.clear()
 
-    # Redireciona o usuário para a página de login.
+    # Depois de sair da conta, redireciona para a página de login.
     return redirect("/login")
 
 
-# ---------------------------------------------------------
-# TRATAMENTO DE ERRO 404
-# ---------------------------------------------------------
+# =============================================================
+# 7. TRATAMENTO DE ERRO 404
+# =============================================================
 
-# Identifica quando acontece um erro HTTP 404.
-# Esse erro significa que a página solicitada não foi encontrada.
+# ERRORHANDLER identifica um erro específico do Flask.
+# O número 404 representa uma página não encontrada.
 @app.errorhandler(404)
 def not_found(erro):
 
-    # Exibe uma página personalizada para o erro 404.
+    # Quando uma página não existe, o sistema exibe
+    # um arquivo HTML personalizado chamado erro404.html.
     return render_template("erro404.html")
 
 
-# ---------------------------------------------------------
-# ROTA PARA ADICIONAR TAREFAS
-# ---------------------------------------------------------
+# =============================================================
+# 8. ROTA PARA ADICIONAR TAREFAS
+# =============================================================
 
 # Define a rota "/adicionar".
-# GET: abre o formulário.
-# POST: recebe os dados enviados pelo formulário.
+# GET: abre o formulário de cadastro.
+# POST: recebe os dados preenchidos pelo usuário.
 @app.route("/adicionar", methods=["GET", "POST"])
 def adicionar():
 
-    # Verifica se o usuário está apenas acessando a página.
+    # Verifica se o usuário está acessando a página pela primeira vez.
     if request.method == "GET":
 
-        # Exibe o formulário HTML.
-        # Envia a lista de categorias, dados vazios e uma lista
-        # de erros vazia para a página.
+        # Exibe o formulário formulario.html.
         return render_template(
+
+            # Nome do arquivo HTML que será carregado.
             "formulario.html",
+
+            # Envia a lista de categorias para o HTML.
             categorias=CATEGORIAS,
+
+            # Envia um dicionário vazio, pois ainda não existem
+            # informações preenchidas para uma nova tarefa.
             dados={},
+
+            # Envia uma lista vazia porque ainda não existem erros.
             erros=[]
         )
 
-    # -----------------------------------------------------
-    # POST: RECEBENDO OS DADOS DO FORMULÁRIO
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # 8.1 RECEBENDO OS DADOS DO FORMULÁRIO
+    # ---------------------------------------------------------
 
-    # Obtém o nome da tarefa enviado pelo formulário.
-    # strip() remove espaços em branco do início e do final.
+    # REQUEST.FORM.GET recupera o valor enviado pelo formulário.
+    # O primeiro argumento é o nome do campo HTML.
+    # O segundo argumento é o valor padrão, caso o campo não exista.
+    # STRIP() remove os espaços em branco do início e do final do texto.
     nome_tarefa = request.form.get("nome_tarefa", "").strip()
 
-    # Obtém a descrição e remove os espaços das extremidades.
+    # Recupera a descrição da tarefa e remove espaços das extremidades.
     descricao = request.form.get("descricao", "").strip()
 
-    # Obtém a categoria e remove os espaços das extremidades.
+    # Recupera a categoria selecionada e remove espaços das extremidades.
     categoria = request.form.get("categoria", "").strip()
 
-    # Obtém a data de prazo informada pelo usuário.
+    # Recupera a data de prazo informada no formulário.
     data_prazo = request.form.get("data_prazo", "")
 
-    # Obtém a prioridade selecionada.
+    # Recupera a prioridade selecionada pelo usuário.
     prioridade = request.form.get("prioridade", "")
 
-    # -----------------------------------------------------
-    # VALIDANDO OS DADOS
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # 8.2 VALIDANDO OS DADOS RECEBIDOS
+    # ---------------------------------------------------------
 
-    # Chama a função validar_tarefa e envia os cinco campos.
-    # A função verifica se as informações estão corretas.
-    # Os erros encontrados são armazenados na variável erros.
+    # Chama a função validar_tarefa(), criada anteriormente.
+    # Envia os cinco dados recebidos do formulário como argumentos.
+    # A função verifica se existem informações inválidas.
+    # O resultado é armazenado na variável erros.
     erros = validar_tarefa(
         nome_tarefa,
         descricao,
@@ -228,26 +315,37 @@ def adicionar():
         prioridade
     )
 
-    # Verifica se a lista de erros contém alguma informação.
+    # Verifica se a lista erros contém alguma mensagem.
+    # Uma lista vazia é considerada FALSA.
+    # Uma lista com pelo menos um elemento é considerada VERDADEIRA.
     if erros:
 
-        # Se houver erros, exibe novamente o formulário.
-        # categorias: disponibiliza as opções de categoria.
-        # dados: mantém as informações que o usuário digitou.
-        # erros: envia as mensagens de erro para o HTML.
+        # Se houver erros, o sistema não prossegue para o cadastro.
+        # Em vez disso, exibe novamente o formulário.
         return render_template(
+
+            # Carrega novamente o formulário.
             "formulario.html",
+
+            # Envia novamente as categorias disponíveis.
             categorias=CATEGORIAS,
+
+            # REQUEST.FORM contém os dados enviados pelo usuário.
+            # Assim, os campos podem continuar preenchidos,
+            # evitando que ele precise digitar tudo novamente.
             dados=request.form,
+
+            # Envia a lista de mensagens de erro para o HTML.
             erros=erros
         )
 
-    # -----------------------------------------------------
-    # SALVANDO A TAREFA NO BANCO DE DADOS
-    # -----------------------------------------------------
+    # ---------------------------------------------------------
+    # 8.3 SALVANDO A TAREFA NO BANCO DE DADOS
+    # ---------------------------------------------------------
 
-    # Chama a função inserir_tarefa e envia os dados da tarefa.
-    # Verifica se a função conseguiu inserir a tarefa no banco.
+    # Chama a função inserir_tarefa(), que está no database.py.
+    # Envia os cinco dados da tarefa para serem armazenados.
+    # O IF verifica o resultado retornado pela função.
     if inserir_tarefa(
         nome_tarefa,
         descricao,
@@ -256,51 +354,119 @@ def adicionar():
         prioridade
     ):
 
-        # Se a inserção funcionar, armazena uma mensagem de sucesso.
+        # Se a inserção funcionar, cria uma mensagem temporária
+        # informando que a tarefa foi adicionada com sucesso.
         flash("Tarefa adicionada com sucesso!")
 
+    # ELSE acontece quando a inserção não é bem-sucedida.
     else:
 
-        # Se a inserção falhar, armazena uma mensagem de erro.
+        # Cria uma mensagem temporária informando que ocorreu um erro.
         flash("Não foi possível salvar. Confira a conexão com o banco.")
 
-    # Após tentar salvar, redireciona o usuário para a página inicial.
+    # Depois da tentativa de cadastro, redireciona para a página inicial.
+    # Nela, as tarefas poderão ser consultadas novamente.
     return redirect("/")
 
+
+# =============================================================
+# 9. ROTA PARA CONCLUIR UMA TAREFA
+# =============================================================
+
+# Define uma rota dinâmica.
+# <int:idtarefa> significa que a URL receberá um número inteiro.
+# Esse número representa o ID da tarefa que será concluída.
+# METHODS=["POST"] permite que essa ação seja executada por POST.
 @app.route("/concluir/<int:idtarefa>", methods=["POST"])
 def concluir(idtarefa):
+
+    # Procura no banco de dados a tarefa que possui o ID recebido.
+    # O resultado fica armazenado na variável tarefa.
     tarefa = buscar_tarefa(idtarefa)
+
+    # Verifica duas situações:
+    # 1. Se a tarefa não foi encontrada (None).
+    # 2. Se ela já está com o status "Concluída".
     if tarefa is None or tarefa["status"] == "Concluída":
+
+        # Informa que não existe uma tarefa disponível para concluir.
         flash("Não há o que concluir nessa tarefa.")
+
+    # ELIF significa "senão, se".
+    # Se a primeira condição for falsa, tenta concluir a tarefa.
+    # CONCLUIR_TAREFA recebe o ID e altera o status no banco.
     elif concluir_tarefa(idtarefa):
+
+        # Se a alteração funcionar, exibe uma mensagem de sucesso.
         flash("Tarefa concluída. Bom trabalho!")
+
+    # ELSE acontece se a tarefa foi encontrada e ainda não estava
+    # concluída, mas a operação de conclusão falhou.
     else:
+
+        # Informa que não foi possível concluir a tarefa.
         flash("Não foi possível concluír a tarefa.")
+
+    # Independentemente do resultado, volta para a página inicial.
     return redirect("/")
 
-@app.route("/excluir/<int:idtarefa>", methods=["GET","POST"])
+
+# =============================================================
+# 10. ROTA PARA EXCLUIR UMA TAREFA
+# =============================================================
+
+# Define uma rota dinâmica para excluir uma tarefa.
+# <int:idtarefa> recebe o ID da tarefa pela URL.
+# GET: exibe a tela de confirmação.
+# POST: executa a exclusão da tarefa.
+@app.route("/excluir/<int:idtarefa>", methods=["GET", "POST"])
 def excluir(idtarefa):
+
+    # Busca no banco de dados a tarefa correspondente ao ID recebido.
     tarefa = buscar_tarefa(idtarefa)
+
+    # Verifica se a tarefa não foi encontrada.
     if tarefa is None:
+
+        # Exibe uma mensagem informando que a tarefa não existe.
         flash("Tarefa não encontrada.")
+
+        # Redireciona para a página inicial.
         return redirect("/")
+
+    # Verifica se a requisição é GET.
+    # Nesse momento, o sistema ainda não exclui a tarefa.
     if request.method == "GET":
-        return render_template("confirmar_exclusao.html", tarefa=tarefa)
+
+        # Exibe a página de confirmação de exclusão.
+        # Também envia os dados da tarefa para o HTML,
+        # permitindo que o usuário confira qual tarefa será excluída.
+        return render_template(
+            "confirmar_exclusao.html",
+            tarefa=tarefa
+        )
+
+    # Se não for GET, será POST.
+    # Chama a função apagar_tarefa() do database.py.
+    # Envia o ID da tarefa que deverá ser removida do banco.
     apagar_tarefa(idtarefa)
+
+    # Cria uma mensagem temporária informando que a tarefa foi excluída.
     flash("Tarefa excluída.")
+
+    # Depois da exclusão, retorna para a página inicial.
     return redirect("/")
 
 
-# ---------------------------------------------------------
-# EXECUÇÃO DA APLICAÇÃO
-# ---------------------------------------------------------
+# =============================================================
+# 11. EXECUÇÃO DA APLICAÇÃO
+# =============================================================
 
-# Verifica se este arquivo está sendo executado diretamente.
-# Isso evita que o servidor seja iniciado quando o arquivo
-# for importado por outro arquivo Python.
+# __name__ == "__main__" verifica se este arquivo está sendo
+# executado diretamente, e não apenas importado por outro arquivo.
 if __name__ == "__main__":
 
-    # Inicia o servidor Flask.
-    # debug=True ativa o modo de depuração.
-    # port=5000 define a porta utilizada pela aplicação.
+    # APP.RUN inicia o servidor de desenvolvimento do Flask.
+    # DEBUG=True ativa o modo de depuração, facilitando encontrar erros.
+    # PORT=5000 define a porta em que a aplicação será executada.
     app.run(debug=True, port=5000)
