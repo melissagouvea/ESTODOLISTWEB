@@ -458,6 +458,19 @@ def excluir(idtarefa):
     # Depois da exclusão, retorna para a página inicial.
     return redirect("/")
 
+@app.route("/editar/<int:idtarefa>", methods=["GET", "POST"])
+def editar(idtarefa):
+    tarefa = buscar_tarefa(idtarefa)
+    if tarefa is None:
+        flash("Tarefa não encontrada.")
+        return redirect("/")
+
+    if request.method == "GET":
+        return render_template("formulario.html", categorias=CATEGORIAS,
+                               dados=tarefa, erros=[])
+
+#PASSO 5: LER O POST AQ
+
 
 # =============================================================
 # 11. EXECUÇÃO DA APLICAÇÃO
