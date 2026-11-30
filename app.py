@@ -457,10 +457,12 @@ def excluir(idtarefa):
 
     # Depois da exclusão, retorna para a página inicial.
     return redirect("/")
+#-------------------------------------------------------------------------------------------
 
 @app.route("/editar/<int:idtarefa>", methods=["GET", "POST"])
 def editar(idtarefa):
     tarefa = buscar_tarefa(idtarefa)
+
     if tarefa is None:
         flash("Tarefa não encontrada.")
         return redirect("/")
@@ -469,17 +471,19 @@ def editar(idtarefa):
         return render_template("formulario.html", categorias=CATEGORIAS,
                                dados=tarefa, erros=[])
 
-# POST: nome vazio mantém o valor atual
-nome_tarefa = request.form.get("nome_tarefa", "").strip()
-nome_tarefa = nome_tarefa or tarefa["nome_tarefa"]
-descricao = request.form.get("descricao", "").strip()
-categoria = request.form.get("categoria", "").strip()
-prazo_atual = tarefa["data_prazo"].isoformat()
-data_prazo = request.form.get("data_prazo", "") or prazo_atual
-prioridade = request.form.get("prioridade", "")
+    # POST: nome vazio mantém o valor atual
+    nome_tarefa = request.form.get("nome_tarefa", "").strip()
+    nome_tarefa = nome_tarefa or tarefa["nome_tarefa"]
+    descricao = request.form.get("descricao", "").strip()
+    categoria = request.form.get("categoria", "").strip()
+    prazo_atual = tarefa["data_prazo"].isoformat()
+    data_prazo = request.form.get("data_prazo", "") or prazo_atual
+    prioridade = request.form.get("prioridade", "")
 
-# Passo 6: validar os campos aqui
-# Passo 7: gravar no banco aqui
+    # Passo 6: validar os campos aqui
+    # Passo 7: gravar no banco aqui
+
+
 
 
 # =============================================================
