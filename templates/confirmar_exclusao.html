@@ -1,11 +1,137 @@
+
+{# =====================================================
+   1. HERANÇA DO TEMPLATE
+   ===================================================== #}
+
 {% extends "base.html" %}
+{# Utiliza a estrutura do arquivo base.html.
+   Assim, aproveita elementos já existentes, como cabeçalho,
+   menu e outras configurações da página. #}
+
+
+{# =====================================================
+   2. BLOCO DE CONTEÚDO
+   ===================================================== #}
+
 {% block content %}
- <form action="/excluir/{{ tarefa.idtarefa }}" method="post"
+{# Inicia o bloco onde será inserido o conteúdo
+   específico desta página. #}
+
+
+{# =====================================================
+   3. FORMULÁRIO DE CONFIRMAÇÃO
+   ===================================================== #}
+
+<form action="/excluir/{{ tarefa.idtarefa }}" method="post"
    class="max-w-sm mx-auto mt-10 bg-white rounded-xl shadow p-6 space-y-4">
-   <h2 class="text-xl font-bold">Deseja excluir esta tarefa?</h2>
+
+   {# FORM cria um formulário HTML.
+
+      ACTION define para onde os dados serão enviados.
+      Nesse caso, utiliza a rota /excluir/ seguida do ID da tarefa.
+
+      {{ tarefa.idtarefa }} recupera o identificador da tarefa
+      que será excluída.
+
+      METHOD="POST" indica que o formulário enviará uma requisição
+      POST ao servidor quando for enviado.
+
+      Classes CSS do Tailwind:
+      max-w-sm: limita a largura do formulário.
+      mx-auto: centraliza horizontalmente.
+      mt-10: adiciona margem superior.
+      bg-white: define o fundo branco.
+      rounded-xl: arredonda os cantos.
+      shadow: adiciona sombra.
+      p-6: adiciona espaçamento interno.
+      space-y-4: adiciona espaço entre os elementos. #}
+
+
+   {# ==================================================
+      4. TÍTULO DE CONFIRMAÇÃO
+      ================================================== #}
+
+   <h2 class="text-xl font-bold">
+      Deseja excluir esta tarefa?
+   </h2>
+
+   {# H2 apresenta o título da página.
+      text-xl aumenta o tamanho da fonte.
+      font-bold deixa o texto em negrito.
+
+      A pergunta serve para confirmar se o usuário
+      realmente deseja excluir a tarefa. #}
+
+
+   {# ==================================================
+      5. EXIBIÇÃO DO NOME DA TAREFA
+      ================================================== #}
+
    <p>{{ tarefa.nome_tarefa }}</p>
-    <button type="submit"
-        class="w-full bg-red-600 text-white rounded-lg py-3">Sim, excluír</button>
-    <a href="/" class="block text-center underline">Cancelar</a>
+
+   {# P cria um parágrafo.
+
+      {{ tarefa.nome_tarefa }} utiliza o Jinja2 para recuperar
+      e exibir o nome da tarefa selecionada.
+
+      A variável tarefa foi enviada pelo Flask através de:
+      render_template("confirmar_exclusao.html", tarefa=tarefa).
+
+      Assim, o usuário consegue visualizar qual tarefa
+      está prestes a excluir. #}
+
+
+   {# ==================================================
+      6. BOTÃO DE CONFIRMAÇÃO
+      ================================================== #}
+
+   <button type="submit"
+        class="w-full bg-red-600 text-white rounded-lg py-3">
+
+      Sim, excluír
+
+   </button>
+
+   {# BUTTON cria um botão.
+
+      type="submit" indica que, ao clicar, o formulário
+      será enviado para a rota definida no ACTION.
+
+      Como o formulário utiliza POST, o Flask receberá
+      uma requisição POST e executará a exclusão.
+
+      Classes CSS:
+      w-full: ocupa toda a largura disponível.
+      bg-red-600: define o fundo vermelho.
+      text-white: deixa o texto branco.
+      rounded-lg: arredonda os cantos.
+      py-3: adiciona espaçamento vertical. #}
+
+
+   {# ==================================================
+      7. LINK PARA CANCELAR
+      ================================================== #}
+
+   <a href="/" class="block text-center underline">
+      Cancelar
+   </a>
+
+   {# A cria um link para outra página.
+
+      href="/" direciona o usuário para a página inicial.
+
+      block: faz o link ocupar uma linha inteira.
+      text-center: centraliza o texto.
+      underline: adiciona sublinhado.
+
+      Se o usuário clicar em Cancelar, voltará à página inicial
+      sem enviar o formulário e sem executar a exclusão. #}
+
+
 </form>
+
+{# Fecha o formulário HTML. #}
+
+
 {% endblock %}
+{# Finaliza o bloco de conteúdo definido pelo Jinja2. #}
