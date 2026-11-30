@@ -480,7 +480,12 @@ def editar(idtarefa):
     data_prazo = request.form.get("data_prazo", "") or prazo_atual
     prioridade = request.form.get("prioridade", "")
 
-    # Passo 6: validar os campos aqui
+    erros = validar_tarefa(nome_tarefa, descricao, categoria,
+                       data_prazo, prioridade, prazo_atual)
+
+    if erros:
+        return render_template("formulario.html", categorias=CATEGORIAS,
+                                dados=request.form, erros=erros)
     # Passo 7: gravar no banco aqui
 
 
