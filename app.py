@@ -632,6 +632,15 @@ def editar(idtarefa):
 
     return redirect("/")
 
+#-----------------------------------------------------------------------
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("Você saiu do sistema.")
+    return redirect("/login")
+
+
 
 
 # =============================================================
