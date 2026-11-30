@@ -28,6 +28,7 @@ from database import (
     inserir_tarefa,
     buscar_tarefa,
     concluir_tarefa,
+    alterar_tarefa,
     apagar_tarefa
 )
 
@@ -68,7 +69,7 @@ CATEGORIAS = [
 
 # Define uma função que recebe os cinco dados de uma tarefa.
 # Sua responsabilidade é verificar se as informações estão corretas.
-def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
+def validar_tarefa(nome, descricao, categoria, prazo, prioridade,prazo_atual=None):
 
     # Cria uma lista vazia.
     # Nela serão armazenadas todas as mensagens de erro encontradas.
@@ -114,7 +115,7 @@ def validar_tarefa(nome, descricao, categoria, prazo, prioridade):
         # TODAY() retorna a data atual.
         # Compara a data informada com a data de hoje.
         # Se o prazo for anterior ao dia atual, será inválido.
-        if data < date.today():
+        if data < date.today() and prazo != prazo_atual:
 
             # Adiciona o erro à lista.
             erros.append("Prazo: a data não pode ser no passado")
