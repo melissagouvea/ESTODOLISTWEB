@@ -459,40 +459,178 @@ def excluir(idtarefa):
     return redirect("/")
 #-------------------------------------------------------------------------------------------
 
+# Cria uma rota para editar uma tarefa específica.
+# <int:idtarefa> indica que a rota receberá um número inteiro como identificador.
+# Esse número corresponde ao ID da tarefa que será editada.
+# methods=["GET", "POST"] permite que essa rota trabalhe com dois métodos:
+# GET para abrir o formulário e POST para enviar as alterações.
+
 @app.route("/editar/<int:idtarefa>", methods=["GET", "POST"])
+
+
+# Define a função editar e recebe o ID da tarefa pela URL.
+# O valor recebido em idtarefa será utilizado para localizar a tarefa no banco.
+
 def editar(idtarefa):
+
+    # Chama a função buscar_tarefa(), que está no arquivo database.py.
+    # Ela pesquisa no banco de dados uma tarefa que tenha o ID informado.
+    # O resultado encontrado é armazenado na variável tarefa.
+
     tarefa = buscar_tarefa(idtarefa)
 
+
+    # Verifica se a função buscar_tarefa() não encontrou nenhuma tarefa.
+    # Quando não encontra, ela retorna None.
+
     if tarefa is None:
+
+        # Cria uma mensagem temporária informando que a tarefa não foi encontrada.
+        # Essa mensagem poderá ser exibida pelo arquivo _mensagens.html.
+
         flash("Tarefa não encontrada.")
+
+        # Redireciona o usuário para a página inicial do sistema.
+        # O "/" representa a rota principal do EsToDoList.
+
         return redirect("/")
 
+
+    # Verifica se a requisição recebida utiliza o método GET.
+    # GET acontece quando o usuário acessa a página de edição,
+    # antes de enviar qualquer alteração.
+
     if request.method == "GET":
+
+        # Carrega o arquivo formulario.html para mostrar os campos de edição.
+        # categorias=CATEGORIAS envia a lista de categorias disponíveis.
+        # dados=tarefa envia as informações atuais da tarefa encontrada.
+        # erros=[] envia uma lista vazia, pois ainda não existem erros de validação.
+        #
+        # Assim, o formulário pode aparecer preenchido com os dados atuais da tarefa.
+
         return render_template("formulario.html", categorias=CATEGORIAS,
                                dados=tarefa, erros=[])
 
-    # POST: nome vazio mantém o valor atual
+
+    # A partir daqui, o código trata o envio do formulário pelo método POST.
+    # Ou seja, o usuário já preencheu ou alterou os campos e clicou em salvar.
+
+
+    # Recupera o nome da tarefa enviado pelo formulário.
+    # request.form.get() busca o valor do campo que possui name="nome_tarefa".
+    # O "" define um valor padrão vazio caso o campo não seja encontrado.
+    # strip() remove espaços em branco do começo e do final do texto.
+
     nome_tarefa = request.form.get("nome_tarefa", "").strip()
+
+
+    # Verifica se o usuário deixou o campo do nome vazio.
+    # Se estiver vazio, mantém o nome que já estava cadastrado na tarefa.
+    # Se tiver um novo nome, utiliza o valor digitado pelo usuário.
+    #
+    # O operador or retorna o primeiro valor verdadeiro.
+    # Portanto, se nome_tarefa estiver vazio, será utilizado o nome anterior.
+
     nome_tarefa = nome_tarefa or tarefa["nome_tarefa"]
+
+
+    # Recupera a descrição enviada pelo formulário.
+    # O strip() remove espaços em branco do início e do final.
+    # Se o campo não existir, utiliza uma string vazia.
+
     descricao = request.form.get("descricao", "").strip()
+
+
+    # Recupera a categoria selecionada pelo usuário.
+    # O strip() remove espaços desnecessários do início e do final.
+
     categoria = request.form.get("categoria", "").strip()
+
+
+    # Recupera a data de prazo que já estava cadastrada na tarefa.
+    # tarefa["data_prazo"] acessa o valor da data no dicionário da tarefa.
+    # isoformat() transforma a data em uma string no formato AAAA-MM-DD.
+    # Esse formato é utilizado pelo campo de data do HTML.
+
     prazo_atual = tarefa["data_prazo"].isoformat()
+
+
+    # Recupera a nova data enviada pelo formulário.
+    # Se o usuário não informar uma nova data, mantém o prazo anterior.
+    # O operador or faz essa escolha entre a nova data e a data atual.
+
     data_prazo = request.form.get("data_prazo", "") or prazo_atual
+
+
+    # Recupera a prioridade selecionada no formulário.
+    # O valor pode ser ALTA, MEDIA ou BAIXA, conforme as opções do sistema.
+
     prioridade = request.form.get("prioridade", "")
 
+
+    # Chama a função validar_tarefa() para verificar se os dados preenchidos
+    # pelo usuário estão corretos.
+    #
+    # São enviados:
+    # nome_tarefa: nome da tarefa.
+    # descricao: descrição.
+    # categoria: categoria selecionada.
+    # data_prazo: nova data de prazo.
+    # prioridade: prioridade selecionada.
+    # prazo_atual: data que já estava cadastrada.
+    #
+    # Os erros encontrados são armazenados na variável erros.
+
     erros = validar_tarefa(nome_tarefa, descricao, categoria,
-                       data_prazo, prioridade, prazo_atual)
+                           data_prazo, prioridade, prazo_atual)
+
+
+    # Verifica se a lista erros contém algum problema.
+    # Se houver erros, a condição será verdadeira.
 
     if erros:
+
+        # Carrega novamente o formulário de edição.
+        # categorias=CATEGORIAS envia as categorias disponíveis.
+        # dados=request.form mantém os valores que o usuário digitou.
+        # erros=erros envia a lista de problemas encontrados.
+        #
+        # Dessa forma, o usuário consegue visualizar os erros e corrigir
+        # os campos sem precisar preencher tudo novamente.
+
         return render_template("formulario.html", categorias=CATEGORIAS,
                                 dados=request.form, erros=erros)
-    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria, data_prazo, prioridade):
+
+
+    # Se não houver erros, chama a função alterar_tarefa() do database.py.
+    # Ela recebe o ID da tarefa e os novos valores.
+    # A função executa um UPDATE no banco de dados para salvar as alterações.
+    #
+    # Se a operação funcionar, retorna True.
+    # Se ocorrer algum problema, retorna False.
+
+    if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria,
+                      data_prazo, prioridade):
+
+        # Se a alteração for realizada com sucesso,
+        # cria uma mensagem temporária de confirmação.
+
         flash("Tarefa atualizada.")
+
     else:
+
+        # Se a função retornar False, informa que não foi possível
+        # realizar a atualização no banco de dados.
+
         flash("Não foi possível atualizar a tarefa.")
 
-    return redirect("/")
 
+    # Depois de tentar salvar a alteração, redireciona o usuário
+    # para a página inicial do sistema.
+    # Nela, a lista de tarefas será carregada novamente.
+
+    return redirect("/")
 
 
 
