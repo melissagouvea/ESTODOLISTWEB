@@ -6,7 +6,8 @@ from database import (
     buscar_tarefa,
     concluir_tarefa,
     alterar_tarefa,
-    apagar_tarefa
+    apagar_tarefa,
+    reabrir_tarefa
 )
 
 
@@ -156,6 +157,24 @@ def concluir(idtarefa):
 
     else:
         flash("Não foi possível concluír a tarefa.")
+
+    return redirect("/")
+#-----------------------------------------------------------------------------------------
+@app.route("/reabrir/<int:idtarefa>", methods=["POST"])
+def reabrir(idtarefa):
+    tarefa = buscar_tarefa(idtarefa)
+
+    if tarefa is None:
+        flash("Tarefa não encontrada.")
+
+    elif tarefa["status"] != "Concluída":
+        flash("Essa tarefa não está concluída.")
+
+    elif reabrir_tarefa(idtarefa):
+        flash("Tarefa reaberta com sucesso!")
+
+    else:
+        flash("Não foi possível reabrir a tarefa.")
 
     return redirect("/")
 #-----------------------------------------------------------------------------------------
