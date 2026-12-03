@@ -1,46 +1,15 @@
-
-{# ============================================================
-   1. HERANÇA DO TEMPLATE
-   ============================================================ #}
-
 {% extends "base.html" %}
-{# Informa que esta página utiliza a estrutura do arquivo base.html.
-   Assim, não precisamos repetir cabeçalho, menu e outras estruturas. #}
-
 
 {% block title %}
     Tarefa | EsToDoList
 {% endblock %}
-{# Define o conteúdo do bloco title, que será exibido no título da aba
-   do navegador, conforme a estrutura definida em base.html. #}
-
 
 {% block content %}
-{# Inicia o bloco principal de conteúdo da página. #}
-
 
 <main class="max-w-xl mx-auto px-4 py-8">
-    {# main representa o conteúdo principal.
-       max-w-xl: limita a largura.
-       mx-auto: centraliza horizontalmente.
-       px-4 e py-8: adicionam espaçamento interno. #}
-
-
-    {# ========================================================
-       2. CRIAÇÃO DO FORMULÁRIO
-       ======================================================== #}
 
     <form method="post"
         class="bg-white rounded-xl shadow p-6 space-y-4">
-
-        {# Cria um formulário que enviará os dados pelo método POST.
-           O POST permite enviar as informações preenchidas
-           para a rota correspondente no Flask. #}
-
-
-        {# ====================================================
-           3. TÍTULO DINÂMICO
-           ==================================================== #}
 
         <h2 class="text-xl font-bold">
 
@@ -51,18 +20,6 @@
             {% endif %}
 
         </h2>
-
-        {# Verifica o endereço (URL) atual.
-           Se encontrar a palavra "editar", mostra "Editar tarefa".
-           Caso contrário, mostra "Nova tarefa".
-
-           Isso permite utilizar o mesmo formulário para cadastrar
-           e editar tarefas. #}
-
-
-        {# ====================================================
-           4. EXIBIÇÃO DE ERROS
-           ==================================================== #}
 
         {% if erros %}
 
@@ -76,52 +33,17 @@
 
         {% endif %}
 
-        {# Verifica se existe algum erro armazenado na variável erros.
-           Se existir, percorre a lista com o FOR e exibe cada erro
-           dentro de um item de lista (<li>).
-
-           Se não houver erros, essa parte não aparece na tela. #}
-
-
-        {# ====================================================
-           5. CAMPO NOME DA TAREFA
-           ==================================================== #}
-
         <label for="nome_tarefa" class="block font-medium">Nome</label>
 
         <input type="text" id="nome_tarefa" name="nome_tarefa"
             value="{{ dados.nome_tarefa }}" required
             class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400">
 
-        {# Cria um campo de texto para o usuário informar o nome.
-           name: identifica o campo quando os dados são enviados.
-           id: identifica o elemento HTML.
-           value: preenche o campo com um dado já existente.
-           required: torna o preenchimento obrigatório.
-
-           dados.nome_tarefa permite recuperar o nome anteriormente
-           digitado ou o nome da tarefa que será editada. #}
-
-
-        {# ====================================================
-           6. CAMPO DESCRIÇÃO
-           ==================================================== #}
-
         <label for="descricao" class="block font-medium">Descrição</label>
 
         <textarea id="descricao" name="descricao" rows="3"
             class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400"
         >{{ dados.descricao or "" }}</textarea>
-
-        {# Cria uma área de texto para a descrição da tarefa.
-           rows="3": define aproximadamente três linhas visíveis.
-           dados.descricao: recupera a descrição existente.
-           or "": se não houver descrição, deixa o campo vazio. #}
-
-
-        {# ====================================================
-           7. CAMPO CATEGORIA
-           ==================================================== #}
 
         <label for="categoria" class="block font-medium">Categoria</label>
 
@@ -139,37 +61,11 @@
 
         </select>
 
-        {# Cria uma lista de opções para selecionar a categoria.
-
-           O FOR percorre todas as categorias recebidas do Flask.
-           Para cada categoria, cria uma opção (<option>).
-
-           O IF verifica se a categoria atual é igual à categoria
-           já salva na tarefa.
-
-           Se forem iguais, adiciona selected, deixando aquela
-           opção previamente selecionada. #}
-
-
-        {# ====================================================
-           8. CAMPO PRAZO
-           ==================================================== #}
-
         <label for="data_prazo" class="block font-medium">Prazo</label>
 
         <input type="date" id="data_prazo" name="data_prazo"
             value="{{ dados.data_prazo }}" required
             class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400">
-
-        {# Cria um campo para selecionar uma data no calendário.
-           type="date": apresenta o seletor de datas do navegador.
-           value: recupera a data já cadastrada, caso exista.
-           required: exige que o usuário informe um prazo. #}
-
-
-        {# ====================================================
-           9. CAMPO PRIORIDADE
-           ==================================================== #}
 
         <label for="prioridade" class="block font-medium">Prioridade</label>
 
@@ -193,17 +89,6 @@
 
         </select>
 
-        {# Cria três opções fixas de prioridade: Alta, Média e Baixa.
-
-           value é o valor que será enviado ao Flask.
-           O IF verifica qual prioridade já está salva.
-           selected marca automaticamente a opção correspondente. #}
-
-
-        {# ====================================================
-           10. BOTÕES DE AÇÃO
-           ==================================================== #}
-
         <div class="flex gap-2">
 
             <button type="submit"
@@ -213,19 +98,12 @@
 
             </button>
 
-            {# O botão submit envia os dados do formulário
-               para o servidor através do método POST. #}
-
-
             <a href="/"
                 class="flex-1 text-center rounded-lg p-3 bg-slate-200">
 
                 Cancelar
 
             </a>
-
-            {# O link direciona o usuário para a página inicial (/),
-               sem salvar as alterações realizadas no formulário. #}
 
         </div>
 
@@ -234,4 +112,3 @@
 </main>
 
 {% endblock %}
-{# Finaliza o bloco de conteúdo da página. #}
