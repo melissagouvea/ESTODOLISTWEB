@@ -28,7 +28,7 @@ A aplicação possui autenticação por login, possibilita editar e excluir tare
 - [x] Concluir tarefas.
 - [x] Editar tarefas cadastradas.
 - [x] Excluir tarefas com tela de confirmação.
-- [ ] Reabrir tarefas concluídas.
+- [x] Reabrir tarefas concluídas.
 - [ ] Publicar o sistema na internet (deploy).
 
 ## Telas
