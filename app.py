@@ -1,28 +1,6 @@
 
-# =============================================================
-# 1. IMPORTAÇÕES
-# =============================================================
-
-# Importa date, utilizada para trabalhar com datas.
-# Permite comparar datas e verificar se um prazo está no passado.
 from datetime import date
-
-# Importa recursos do Flask:
-# Flask: cria a aplicação.
-# render_template: carrega e exibe arquivos HTML.
-# request: recebe informações enviadas pelo usuário.
-# session: armazena informações da sessão, como o login.
-# redirect: redireciona o usuário para outra página.
-# flash: cria mensagens temporárias de sucesso ou erro.
 from flask import Flask, render_template, request, session, redirect, flash
-
-# Importa funções do arquivo database.py.
-# Essas funções são responsáveis por conversar com o banco de dados.
-# consultar_tarefas: consulta todas as tarefas.
-# inserir_tarefa: cadastra uma nova tarefa.
-# buscar_tarefa: procura uma tarefa pelo seu ID.
-# concluir_tarefa: altera o status de uma tarefa.
-# apagar_tarefa: exclui uma tarefa.
 from database import (
     consultar_tarefas,
     inserir_tarefa,
@@ -33,26 +11,11 @@ from database import (
 )
 
 
-# =============================================================
-# 2. CONFIGURAÇÕES INICIAIS
-# =============================================================
 
-# Cria a aplicação Flask.
-# __name__ identifica o módulo atual e ajuda o Flask
-# a localizar arquivos e recursos da aplicação.
 app = Flask(__name__)
-
-# Define uma chave secreta utilizada pelo Flask para proteger
-# os dados da sessão e permitir o funcionamento do flash.
 app.secret_key = "senai"
-
-# Define as credenciais utilizadas pelo administrador.
-# São as informações que serão comparadas no momento do login.
 ADM_EMAIL = "123@gmail.com"
 ADM_SENHA = "123"
-
-# Cria uma lista com todas as categorias disponíveis.
-# Essa lista será utilizada no formulário de cadastro e edição.
 CATEGORIAS = [
     "Escola",
     "Trabalho",
@@ -63,25 +26,10 @@ CATEGORIAS = [
 ]
 
 
-# =============================================================
 # 3. FUNÇÃO DE VALIDAÇÃO DAS TAREFAS
-# =============================================================
-
-# Define uma função que recebe os cinco dados de uma tarefa.
-# Sua responsabilidade é verificar se as informações estão corretas.
 def validar_tarefa(nome, descricao, categoria, prazo, prioridade,prazo_atual=None):
-
-    # Cria uma lista vazia.
-    # Nela serão armazenadas todas as mensagens de erro encontradas.
     erros = []
-
-    # LEN() conta a quantidade de caracteres.
-    # ISDIGIT() verifica se o conteúdo é formado somente por números.
-    # Se o nome tiver menos de 5 caracteres, mais de 30
-    # ou for composto somente por números, será considerado inválido.
     if len(nome) < 5 or len(nome) > 30 or nome.isdigit():
-
-        # APPEND() adiciona uma mensagem ao final da lista de erros.
         erros.append("Nome: de 5 a 30 caracteres, não só números.")
 
     # Verifica se a descrição ultrapassa o limite de 100 caracteres.
@@ -414,237 +362,50 @@ def concluir(idtarefa):
     # Independentemente do resultado, volta para a página inicial.
     return redirect("/")
 
-
-# =============================================================
+#--------------------------------------------------------------------------------------------
 # 10. ROTA PARA EXCLUIR UMA TAREFA
-# =============================================================
-
-# Define uma rota dinâmica para excluir uma tarefa.
-# <int:idtarefa> recebe o ID da tarefa pela URL.
-# GET: exibe a tela de confirmação.
-# POST: executa a exclusão da tarefa.
 @app.route("/excluir/<int:idtarefa>", methods=["GET", "POST"])
 def excluir(idtarefa):
-
-    # Busca no banco de dados a tarefa correspondente ao ID recebido.
     tarefa = buscar_tarefa(idtarefa)
-
-    # Verifica se a tarefa não foi encontrada.
     if tarefa is None:
-
-        # Exibe uma mensagem informando que a tarefa não existe.
         flash("Tarefa não encontrada.")
-
-        # Redireciona para a página inicial.
         return redirect("/")
-
-    # Verifica se a requisição é GET.
-    # Nesse momento, o sistema ainda não exclui a tarefa.
     if request.method == "GET":
-
-        # Exibe a página de confirmação de exclusão.
-        # Também envia os dados da tarefa para o HTML,
-        # permitindo que o usuário confira qual tarefa será excluída.
         return render_template(
             "confirmar_exclusao.html",
             tarefa=tarefa
         )
-
-    # Se não for GET, será POST.
-    # Chama a função apagar_tarefa() do database.py.
-    # Envia o ID da tarefa que deverá ser removida do banco.
     apagar_tarefa(idtarefa)
-
-    # Cria uma mensagem temporária informando que a tarefa foi excluída.
     flash("Tarefa excluída.")
-
-    # Depois da exclusão, retorna para a página inicial.
     return redirect("/")
 #-------------------------------------------------------------------------------------------
-
-# Cria uma rota para editar uma tarefa específica.
-# <int:idtarefa> indica que a rota receberá um número inteiro como identificador.
-# Esse número corresponde ao ID da tarefa que será editada.
-# methods=["GET", "POST"] permite que essa rota trabalhe com dois métodos:
-# GET para abrir o formulário e POST para enviar as alterações.
-
 @app.route("/editar/<int:idtarefa>", methods=["GET", "POST"])
-
-
-# Define a função editar e recebe o ID da tarefa pela URL.
-# O valor recebido em idtarefa será utilizado para localizar a tarefa no banco.
-
 def editar(idtarefa):
-
-    # Chama a função buscar_tarefa(), que está no arquivo database.py.
-    # Ela pesquisa no banco de dados uma tarefa que tenha o ID informado.
-    # O resultado encontrado é armazenado na variável tarefa.
-
     tarefa = buscar_tarefa(idtarefa)
-
-
-    # Verifica se a função buscar_tarefa() não encontrou nenhuma tarefa.
-    # Quando não encontra, ela retorna None.
-
     if tarefa is None:
-
-        # Cria uma mensagem temporária informando que a tarefa não foi encontrada.
-        # Essa mensagem poderá ser exibida pelo arquivo _mensagens.html.
-
         flash("Tarefa não encontrada.")
-
-        # Redireciona o usuário para a página inicial do sistema.
-        # O "/" representa a rota principal do EsToDoList.
-
         return redirect("/")
-
-
-    # Verifica se a requisição recebida utiliza o método GET.
-    # GET acontece quando o usuário acessa a página de edição,
-    # antes de enviar qualquer alteração.
-
     if request.method == "GET":
-
-        # Carrega o arquivo formulario.html para mostrar os campos de edição.
-        # categorias=CATEGORIAS envia a lista de categorias disponíveis.
-        # dados=tarefa envia as informações atuais da tarefa encontrada.
-        # erros=[] envia uma lista vazia, pois ainda não existem erros de validação.
-        #
-        # Assim, o formulário pode aparecer preenchido com os dados atuais da tarefa.
-
         return render_template("formulario.html", categorias=CATEGORIAS,
                                dados=tarefa, erros=[])
-
-
-    # A partir daqui, o código trata o envio do formulário pelo método POST.
-    # Ou seja, o usuário já preencheu ou alterou os campos e clicou em salvar.
-
-
-    # Recupera o nome da tarefa enviado pelo formulário.
-    # request.form.get() busca o valor do campo que possui name="nome_tarefa".
-    # O "" define um valor padrão vazio caso o campo não seja encontrado.
-    # strip() remove espaços em branco do começo e do final do texto.
-
     nome_tarefa = request.form.get("nome_tarefa", "").strip()
-
-
-    # Verifica se o usuário deixou o campo do nome vazio.
-    # Se estiver vazio, mantém o nome que já estava cadastrado na tarefa.
-    # Se tiver um novo nome, utiliza o valor digitado pelo usuário.
-    #
-    # O operador or retorna o primeiro valor verdadeiro.
-    # Portanto, se nome_tarefa estiver vazio, será utilizado o nome anterior.
-
     nome_tarefa = nome_tarefa or tarefa["nome_tarefa"]
-
-
-    # Recupera a descrição enviada pelo formulário.
-    # O strip() remove espaços em branco do início e do final.
-    # Se o campo não existir, utiliza uma string vazia.
-
     descricao = request.form.get("descricao", "").strip()
-
-
-    # Recupera a categoria selecionada pelo usuário.
-    # O strip() remove espaços desnecessários do início e do final.
-
     categoria = request.form.get("categoria", "").strip()
-
-
-    # Recupera a data de prazo que já estava cadastrada na tarefa.
-    # tarefa["data_prazo"] acessa o valor da data no dicionário da tarefa.
-    # isoformat() transforma a data em uma string no formato AAAA-MM-DD.
-    # Esse formato é utilizado pelo campo de data do HTML.
-
     prazo_atual = tarefa["data_prazo"].isoformat()
-
-
-    # Recupera a nova data enviada pelo formulário.
-    # Se o usuário não informar uma nova data, mantém o prazo anterior.
-    # O operador or faz essa escolha entre a nova data e a data atual.
-
     data_prazo = request.form.get("data_prazo", "") or prazo_atual
-
-
-    # Recupera a prioridade selecionada no formulário.
-    # O valor pode ser ALTA, MEDIA ou BAIXA, conforme as opções do sistema.
-
     prioridade = request.form.get("prioridade", "")
-
-
-    # Chama a função validar_tarefa() para verificar se os dados preenchidos
-    # pelo usuário estão corretos.
-    #
-    # São enviados:
-    # nome_tarefa: nome da tarefa.
-    # descricao: descrição.
-    # categoria: categoria selecionada.
-    # data_prazo: nova data de prazo.
-    # prioridade: prioridade selecionada.
-    # prazo_atual: data que já estava cadastrada.
-    #
-    # Os erros encontrados são armazenados na variável erros.
-
     erros = validar_tarefa(nome_tarefa, descricao, categoria,
                            data_prazo, prioridade, prazo_atual)
-
-
-    # Verifica se a lista erros contém algum problema.
-    # Se houver erros, a condição será verdadeira.
-
     if erros:
-
-        # Carrega novamente o formulário de edição.
-        # categorias=CATEGORIAS envia as categorias disponíveis.
-        # dados=request.form mantém os valores que o usuário digitou.
-        # erros=erros envia a lista de problemas encontrados.
-        #
-        # Dessa forma, o usuário consegue visualizar os erros e corrigir
-        # os campos sem precisar preencher tudo novamente.
-
         return render_template("formulario.html", categorias=CATEGORIAS,
                                 dados=request.form, erros=erros)
-
-
-    # Se não houver erros, chama a função alterar_tarefa() do database.py.
-    # Ela recebe o ID da tarefa e os novos valores.
-    # A função executa um UPDATE no banco de dados para salvar as alterações.
-    #
-    # Se a operação funcionar, retorna True.
-    # Se ocorrer algum problema, retorna False.
-
     if alterar_tarefa(idtarefa, nome_tarefa, descricao, categoria,
                       data_prazo, prioridade):
-
-        # Se a alteração for realizada com sucesso,
-        # cria uma mensagem temporária de confirmação.
-
         flash("Tarefa atualizada.")
-
     else:
-
-        # Se a função retornar False, informa que não foi possível
-        # realizar a atualização no banco de dados.
-
         flash("Não foi possível atualizar a tarefa.")
-
-
-    # Depois de tentar salvar a alteração, redireciona o usuário
-    # para a página inicial do sistema.
-    # Nela, a lista de tarefas será carregada novamente.
-
-
-
-
-# =============================================================
+#--------------------------------------------------------------------------------------------------------------------------
 # 11. EXECUÇÃO DA APLICAÇÃO
-# =============================================================
-
-# __name__ == "__main__" verifica se este arquivo está sendo
-# executado diretamente, e não apenas importado por outro arquivo.
 if __name__ == "__main__":
-
-    # APP.RUN inicia o servidor de desenvolvimento do Flask.
-    # DEBUG=True ativa o modo de depuração, facilitando encontrar erros.
-    # PORT=5000 define a porta em que a aplicação será executada.
     app.run(debug=True, port=5000)
