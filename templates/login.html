@@ -1,51 +1,77 @@
+
 {# Informa que este arquivo utiliza a estrutura principal do site, definida em base.html #}
 {% extends "base.html" %}
 
 {# Define o título que aparecerá na aba do navegador #}
 {% block title %}Login | EsToDoList{% endblock %}
 
-{# Inicia o bloco que será inserido na área de conteúdo do base.html #}
+{# Inicia o bloco de conteúdo #}
 {% block content %}
 
   {# Área principal da página de login #}
-  <main class="max-w-sm mx-auto px-4 py-10">
+  <main class="max-w-sm mx-auto px-4 py-12">
 
-    {# Formulário de login: envia os dados para a rota /login usando o método POST #}
+    {# Formulário de login #}
     <form action="/login" method="post"
-          class="bg-white rounded-xl shadow p-6 space-y-4">
+          class="bg-[#17263B] border border-[#2A3C54] rounded-2xl shadow-xl p-6 md:p-8 space-y-5">
 
       {# Título apresentado ao usuário #}
-      <h2 class="text-xl font-bold">Entre com suas credenciais</h2>
+      <div class="space-y-1">
+        <h2 class="text-2xl font-bold text-[#F3F6FA]">
+          Entre com suas credenciais
+        </h2>
+
+        <p class="text-sm text-[#A7B4C4]">
+          Acesse sua conta para organizar sua rotina.
+        </p>
+      </div>
 
       {# Verifica se existe alguma mensagem de erro enviada pelo Flask #}
       {% if msgerro %}
 
-        {# Exibe a mensagem de erro, caso ela exista #}
-        <p class="bg-red-100 text-red-700 rounded-lg px-3 py-2">{{ msgerro }}</p>
+        {# Exibe a mensagem de erro #}
+        <p class="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 text-sm">
+          {{ msgerro }}
+        </p>
 
-      {# Encerra a condição if #}
       {% endif %}
 
-      {# Rótulo do campo de e-mail; o for conecta o texto ao input de id="email" #}
-      <label for="email" class="block text-sm font-medium">E-mail</label>
+      {# Campo de e-mail #}
+      <div class="space-y-2">
+        <label for="email"
+               class="block text-sm font-semibold text-[#F3F6FA]">
+          E-mail
+        </label>
 
-      {# Campo para digitar o e-mail #}
-      <input type="email" id="email" name="email" required
-        class="w-full border rounded-lg px-3 py-3
-               focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        <input
+          type="email"
+          id="email"
+          name="email"
+          required
+          placeholder="seuemail@exemplo.com"
+          class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] placeholder-[#738399] rounded-xl px-3 py-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
+      </div>
 
-      {# Rótulo do campo de senha; o for conecta o texto ao input de id="senha" #}
-      <label for="senha" class="block text-sm font-medium">Senha</label>
+      {# Campo de senha #}
+      <div class="space-y-2">
+        <label for="senha"
+               class="block text-sm font-semibold text-[#F3F6FA]">
+          Senha
+        </label>
 
-      {# Campo para digitar a senha; o tipo password oculta os caracteres digitados #}
-      <input type="password" id="senha" name="senha" required
-        class="w-full border rounded-lg px-3 py-3
-               focus:outline-none focus:ring-2 focus:ring-indigo-400">
+        <input
+          type="password"
+          id="senha"
+          name="senha"
+          required
+          placeholder="Digite sua senha"
+          class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] placeholder-[#738399] rounded-xl px-3 py-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
+      </div>
 
-      {# Botão que envia os dados preenchidos no formulário #}
-      <button type="submit"
-        class="w-full bg-indigo-600 text-white rounded-lg
-               px-4 py-3 font-semibold hover:bg-indigo-700">
+      {# Botão que envia os dados preenchidos #}
+      <button
+        type="submit"
+        class="w-full bg-[#D6AD55] text-[#0B1220] rounded-xl px-4 py-3 font-bold hover:bg-[#E3BF70] transition duration-200">
         Entrar
       </button>
 
@@ -55,5 +81,5 @@
   {# Fecha a área principal #}
   </main>
 
-{# Encerra o bloco de conteúdo do Jinja2 #}
+{# Encerra o bloco de conteúdo #}
 {% endblock %}
