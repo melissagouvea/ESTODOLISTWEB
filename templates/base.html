@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 
 <html lang="pt-br">
@@ -11,30 +12,63 @@
 
     <link rel="stylesheet" href="/style.css">
 
-    <title>{%block title%} EsToDoList {%endblock%}</title>
+    <title>{% block title %}EsToDoList{% endblock %}</title>
 
 </head>
 
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-[#0B1220] text-[#F3F6FA] min-h-screen">
 
-    <header class="bg-indigo-600 text-white">
+    <!-- Cabeçalho -->
+    <header class="bg-[#101D30] border-b border-[#2A3C54]">
 
-        <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="max-w-5xl mx-auto px-4 py-5 flex items-center justify-between">
 
-            <h1 class="text-xl md:text-3xl font-bold">EsToDoList</h1>
+            <!-- Logo e nome -->
+            <a href="/" class="flex items-center gap-3">
 
+                <div class="w-10 h-10 rounded-xl bg-[#D6AD55] flex items-center justify-center">
+
+                    <span class="text-[#101D30] text-xl font-bold">
+                        E
+                    </span>
+
+                </div>
+
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight text-[#F3F6FA]">
+                        EsToDoList
+                    </h1>
+
+                    <p class="text-xs text-[#738399]">
+                        Organize sua rotina
+                    </p>
+                </div>
+
+            </a>
+
+            <!-- Botão sair -->
             {% if session.get("login") %}
-                <a href="/logout" class="text-sm underline">Sair</a>
+
+                <a href="/logout"
+                   class="px-4 py-2 rounded-lg text-sm font-medium text-[#A7B4C4] border border-[#2A3C54] hover:bg-[#1D3049] hover:text-white transition duration-200">
+
+                    Sair
+
+                </a>
+
             {% endif %}
+
         </div>
 
     </header>
 
+    <!-- Mensagens do sistema -->
     {% include "_mensagens.html" %}
 
-    {%block content%}
+    <!-- Conteúdo das páginas -->
+    {% block content %}
 
-    {%endblock%}
+    {% endblock %}
 
 </body>
 
