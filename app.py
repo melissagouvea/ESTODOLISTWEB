@@ -13,10 +13,7 @@ from database import (
 )
 
 
-app = Flask(__name__)
-app.secret_key = "senai"
-ADM_EMAIL = "123@gmail.com"
-ADM_SENHA = "123"
+
 
 CATEGORIAS = [
     "Escola",
