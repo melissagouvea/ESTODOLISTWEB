@@ -118,10 +118,10 @@ def concluir_tarefa(idtarefa):
 #-----------------------------------------------------------------------------------------
 def alterar_tarefa(
     idtarefa,
-    nome_tarefa,
+    nometarefa,
     descricao,
     categoria,
-    data_prazo,
+    dataprazo,
     prioridade
 ):
     conexao, cursor = conectar()
@@ -133,10 +133,10 @@ def alterar_tarefa(
         sql = """
         UPDATE tarefa
         SET
-            nomeTarefa = %s,
+            nometarefa = %s,
             descricao = %s,
             categoria = %s,
-            dataPrazo = %s,
+            dataprazo = %s,
             prioridade = %s
         WHERE idTarefa = %s
         """
@@ -144,10 +144,10 @@ def alterar_tarefa(
         cursor.execute(
             sql,
             (
-                nome_tarefa,
+                nometarefa,
                 descricao,
                 categoria,
-                data_prazo,
+                dataprazo,
                 prioridade,
                 idtarefa
             )
