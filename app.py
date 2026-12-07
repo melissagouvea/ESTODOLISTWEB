@@ -273,6 +273,7 @@ def editar(idtarefa):
 
     else:
         flash("Não foi possível atualizar a tarefa.")
+    return  redirect("/")
 
 #--------------------------------------------------------------------
 if __name__ == "__main__":
