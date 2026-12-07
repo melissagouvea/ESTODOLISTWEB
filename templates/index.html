@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}
@@ -6,84 +7,97 @@
 
 {% block content %}
 
-<main class="max-w-5xl mx-auto px-4 py-6">
+<main class="max-w-5xl mx-auto px-4 py-8 text-[#F3F6FA]">
 
-    <div class="flex items-center justify-between mb-4">
+    <!-- Cabeçalho -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
 
-        <h2 class="text-2xl font-bold">
-            Minhas tarefas
-        </h2>
+        <div>
+            <h2 class="text-2xl font-bold tracking-tight">
+                Minhas tarefas
+            </h2>
+
+            <p class="text-sm text-[#A7B4C4] mt-1">
+                Organize sua rotina e acompanhe seu progresso.
+            </p>
+        </div>
 
         <a href="/adicionar"
-           class="px-4 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700">
+           class="px-5 py-3 rounded-lg bg-[#D6AD55] text-[#101D30] font-semibold hover:bg-[#E3BF70] transition duration-200 text-center shadow-lg shadow-black/20">
             + Nova tarefa
         </a>
 
     </div>
 
-    <ul class="space-y-3">
+    <!-- Lista de tarefas -->
+    <ul class="space-y-4">
 
         {% for tarefa in tarefas %}
 
-        <li class="bg-white rounded-xl shadow p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <li class="bg-[#17263B] border border-[#2A3C54] rounded-xl p-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between hover:bg-[#1D3049] transition duration-200">
 
-            <div class="space-y-2 sm:flex-1">
+            <div class="space-y-3 sm:flex-1 min-w-0">
 
-                <span class="block font-medium
+                <!-- Nome -->
+                <span class="block font-semibold text-lg
                     {% if tarefa.status == "Concluída" %}
-                        line-through text-slate-400
+                        line-through text-[#738399]
+                    {% else %}
+                        text-[#F3F6FA]
                     {% endif %}">
 
                     {{ tarefa.nome_tarefa }}
 
                 </span>
 
+                <!-- Descrição -->
                 {% if tarefa.descricao %}
 
-                    <p class="text-sm text-slate-600">
+                    <p class="text-sm text-[#A7B4C4]">
                         {{ tarefa.descricao }}
                     </p>
 
                 {% endif %}
 
+                <!-- Informações -->
                 <div class="flex flex-wrap items-center gap-2 text-sm">
 
-                    <span class="px-2 py-1 rounded-full bg-slate-100 text-slate-700">
+                    <span class="px-3 py-1 rounded-full bg-[#24496B] text-[#DCE9F5]">
                         {{ tarefa.categoria }}
                     </span>
 
-                    <span class="text-slate-500">
+                    <span class="text-[#A7B4C4]">
                         {{ tarefa.data_prazo.strftime("%d/%m/%Y") }}
                     </span>
 
-                    <span class="px-2 py-1 rounded-full
+                    <!-- Prioridade -->
+                    <span class="px-3 py-1 rounded-full
                         {% if tarefa.prioridade == "ALTA" %}
-                            bg-red-100 text-red-700
+                            bg-red-500/15 text-red-400
                         {% elif tarefa.prioridade == "MEDIA" %}
-                            bg-amber-100 text-amber-700
+                            bg-[#D6AD55]/15 text-[#E3BF70]
                         {% else %}
-                            bg-green-100 text-green-700
+                            bg-emerald-500/15 text-emerald-400
                         {% endif %}">
 
-                        Prioridade
-
                         {% if tarefa.prioridade == "ALTA" %}
-                            Alta
+                            Prioridade alta
                         {% elif tarefa.prioridade == "MEDIA" %}
-                            Média
+                            Prioridade média
                         {% else %}
-                            Baixa
+                            Prioridade baixa
                         {% endif %}
 
                     </span>
 
-                    <span class="px-2 py-1 rounded-full
+                    <!-- Status -->
+                    <span class="px-3 py-1 rounded-full
                         {% if tarefa.status == "Concluída" %}
-                            bg-indigo-100 text-indigo-700
+                            bg-[#527B9B]/20 text-[#9DC3E0]
                         {% elif tarefa.status == "Não realizada" %}
-                            border border-red-300 text-red-700
+                            bg-red-500/15 text-red-400
                         {% else %}
-                            bg-slate-200 text-slate-700
+                            bg-[#2A3C54] text-[#A7B4C4]
                         {% endif %}">
 
                         {{ tarefa.status }}
@@ -94,50 +108,37 @@
 
             </div>
 
-            <div class="flex gap-2">
+            <!-- Ações -->
+            <div class="flex flex-wrap gap-2">
 
                 {% if tarefa.status != "Concluída" %}
 
-<form action="/concluir/{{tarefa.idtarefa}}" method="post"
-      class="flex-1 sm:flex-none">
+                <form action="/concluir/{{ tarefa.idtarefa }}" method="post">
+                    <button type="submit"
+                            class="px-3 py-2 rounded-lg bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition text-sm font-medium">
+                        Concluir
+                    </button>
+                </form>
 
-    <button type="submit"
-            class="w-full px-4 py-3 rounded-lg bg-green-100 text-green-700">
+                {% else %}
 
-        Concluír
+                <form action="/reabrir/{{ tarefa.idtarefa }}" method="post">
+                    <button type="submit"
+                            class="px-3 py-2 rounded-lg bg-[#527B9B]/20 text-[#9DC3E0] hover:bg-[#527B9B]/30 transition text-sm font-medium">
+                        Reabrir
+                    </button>
+                </form>
 
-    </button>
-
-</form>
-
-{% else %}
-
-<form action="/reabrir/{{tarefa.idtarefa}}" method="post"
-      class="flex-1 sm:flex-none">
-
-    <button type="submit"
-            class="w-full px-4 py-3 rounded-lg bg-indigo-100 text-indigo-700">
-
-        Reabrir
-
-    </button>
-
-</form>
-
-{% endif %}
+                {% endif %}
 
                 <a href="/editar/{{ tarefa.idtarefa }}"
-                   class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-amber-100 text-amber-800">
-
+                   class="px-3 py-2 rounded-lg bg-[#D6AD55]/15 text-[#E3BF70] hover:bg-[#D6AD55]/25 transition text-sm font-medium">
                     Editar
-
                 </a>
 
                 <a href="/excluir/{{ tarefa.idtarefa }}"
-                   class="flex-1 sm:flex-none px-4 py-3 rounded-lg text-center bg-red-100 text-red-700">
-
-                    Excluír
-
+                   class="px-3 py-2 rounded-lg bg-red-500/15 text-red-400 hover:bg-red-500/25 transition text-sm font-medium">
+                    Excluir
                 </a>
 
             </div>
@@ -146,9 +147,15 @@
 
         {% else %}
 
-        <li class="bg-white rounded-xl shadow p-6 text-center text-slate-500">
+        <li class="bg-[#17263B] border border-[#2A3C54] rounded-xl p-8 text-center">
 
-            Nenhuma tarefa por aqui. Que tal adicionar a primeira?
+            <p class="text-[#F3F6FA] font-medium">
+                Nenhuma tarefa por aqui.
+            </p>
+
+            <p class="text-sm text-[#A7B4C4] mt-2">
+                Que tal adicionar sua primeira tarefa?
+            </p>
 
         </li>
 
@@ -156,13 +163,20 @@
 
     </ul>
 
-    <p class="mt-4 text-sm text-slate-500">
+    <!-- Rodapé da lista -->
+    <div class="mt-6 px-1 flex items-center justify-between">
 
-        {{ tarefas | selectattr("status", "equalto", "Pendente") | list | length }}
+        <p class="text-sm text-[#A7B4C4]">
 
-        tarefas pendentes
+            <span class="text-[#D6AD55] font-semibold">
+                {{ tarefas | selectattr("status", "equalto", "Pendente") | list | length }}
+            </span>
 
-    </p>
+            tarefas pendentes
+
+        </p>
+
+    </div>
 
 </main>
 
