@@ -12,8 +12,19 @@ from database import (
     reabrir_tarefa
 )
 
+load_dotenv()
 
+app = Flask(__name__, static_folder="public", static_url_path="")
 
+app.secret_key = os.environ["SECRET_KEY"]
+ADMIN_EMAIL = os.environ["ADMIN_EMAIL"]
+ADMIN_SENHA = os.environ["ADMIN_SENHA"]
+
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
+)
 
 CATEGORIAS = [
     "Escola",
