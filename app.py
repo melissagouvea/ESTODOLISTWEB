@@ -84,7 +84,7 @@ def login():
     email = request.form.get("email")
     senha = request.form.get("senha")
 
-    if email == ADM_EMAIL and senha == ADM_SENHA:
+    if email == ADMIN_EMAIL and senha == ADMIN_SENHA:
         session["login"] = True
         return redirect("/")
 
