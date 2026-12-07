@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 
 {% block title %}
@@ -9,21 +10,29 @@
 <main class="max-w-xl mx-auto px-4 py-8">
 
     <form method="post"
-        class="bg-white rounded-xl shadow p-6 space-y-4">
+        class="bg-[#17263B] border border-[#2A3C54] rounded-2xl shadow-xl p-6 md:p-8 space-y-5">
 
-        <h2 class="text-xl font-bold">
+        <!-- Título -->
+        <div class="space-y-1">
+            <h2 class="text-2xl font-bold text-[#F3F6FA]">
 
-            {% if "editar" in request.path %}
-                Editar tarefa
-            {% else %}
-                Nova tarefa
-            {% endif %}
+                {% if "editar" in request.path %}
+                    Editar tarefa
+                {% else %}
+                    Nova tarefa
+                {% endif %}
 
-        </h2>
+            </h2>
 
+            <p class="text-sm text-[#A7B4C4]">
+                Preencha as informações da sua tarefa.
+            </p>
+        </div>
+
+        <!-- Mensagens de erro -->
         {% if erros %}
 
-            <ul class="bg-red-100 text-red-700 rounded-lg px-4 py-3 space-y-1">
+            <ul class="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl px-4 py-3 space-y-1 text-sm">
 
                 {% for erro in erros %}
                     <li>{{ erro }}</li>
@@ -33,76 +42,123 @@
 
         {% endif %}
 
-        <label for="nome_tarefa" class="block font-medium">Nome</label>
+        <!-- Nome -->
+        <div class="space-y-2">
+            <label for="nome_tarefa"
+                class="block text-sm font-semibold text-[#F3F6FA]">
+                Nome da tarefa
+            </label>
 
-        <input type="text" id="nome_tarefa" name="nome_tarefa"
-            value="{{ dados.nome_tarefa }}" required
-            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400">
+            <input type="text"
+                id="nome_tarefa"
+                name="nome_tarefa"
+                value="{{ dados.nome_tarefa }}"
+                required
+                placeholder="Ex.: Estudar programação"
+                class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] placeholder-[#738399] rounded-xl p-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
+        </div>
 
-        <label for="descricao" class="block font-medium">Descrição</label>
+        <!-- Descrição -->
+        <div class="space-y-2">
+            <label for="descricao"
+                class="block text-sm font-semibold text-[#F3F6FA]">
+                Descrição
+            </label>
 
-        <textarea id="descricao" name="descricao" rows="3"
-            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400"
-        >{{ dados.descricao or "" }}</textarea>
+            <textarea
+                id="descricao"
+                name="descricao"
+                rows="3"
+                placeholder="Adicione detalhes sobre sua tarefa..."
+                class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] placeholder-[#738399] rounded-xl p-3 outline-none resize-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20"
+            >{{ dados.descricao or "" }}</textarea>
+        </div>
 
-        <label for="categoria" class="block font-medium">Categoria</label>
+        <!-- Categoria -->
+        <div class="space-y-2">
+            <label for="categoria"
+                class="block text-sm font-semibold text-[#F3F6FA]">
+                Categoria
+            </label>
 
-        <select id="categoria" name="categoria" required
-            class="w-full border rounded-lg p-3 bg-white">
+            <select
+                id="categoria"
+                name="categoria"
+                required
+                class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] rounded-xl p-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
 
-            {% for c in categorias %}
+                {% for c in categorias %}
 
-                <option value="{{ c }}"
-                    {% if dados.categoria == c %}selected{% endif %}>
-                    {{ c }}
+                    <option value="{{ c }}"
+                        {% if dados.categoria == c %}selected{% endif %}>
+                        {{ c }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <!-- Prazo -->
+        <div class="space-y-2">
+            <label for="data_prazo"
+                class="block text-sm font-semibold text-[#F3F6FA]">
+                Prazo
+            </label>
+
+            <input
+                type="date"
+                id="data_prazo"
+                name="data_prazo"
+                value="{{ dados.data_prazo }}"
+                required
+                class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] rounded-xl p-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
+        </div>
+
+        <!-- Prioridade -->
+        <div class="space-y-2">
+            <label for="prioridade"
+                class="block text-sm font-semibold text-[#F3F6FA]">
+                Prioridade
+            </label>
+
+            <select
+                id="prioridade"
+                name="prioridade"
+                required
+                class="w-full bg-[#0B1220] border border-[#2A3C54] text-[#F3F6FA] rounded-xl p-3 outline-none transition focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/20">
+
+                <option value="ALTA"
+                    {% if dados.prioridade == "ALTA" %}selected{% endif %}>
+                    Alta
                 </option>
 
-            {% endfor %}
+                <option value="MEDIA"
+                    {% if dados.prioridade == "MEDIA" %}selected{% endif %}>
+                    Média
+                </option>
 
-        </select>
+                <option value="BAIXA"
+                    {% if dados.prioridade == "BAIXA" %}selected{% endif %}>
+                    Baixa
+                </option>
 
-        <label for="data_prazo" class="block font-medium">Prazo</label>
+            </select>
+        </div>
 
-        <input type="date" id="data_prazo" name="data_prazo"
-            value="{{ dados.data_prazo }}" required
-            class="w-full border rounded-lg p-3 focus:ring-2 focus:ring-indigo-400">
+        <!-- Botões -->
+        <div class="flex flex-col sm:flex-row gap-3 pt-3">
 
-        <label for="prioridade" class="block font-medium">Prioridade</label>
-
-        <select id="prioridade" name="prioridade" required
-            class="w-full border rounded-lg p-3 bg-white">
-
-            <option value="ALTA"
-                {% if dados.prioridade == "ALTA" %}selected{% endif %}>
-                Alta
-            </option>
-
-            <option value="MEDIA"
-                {% if dados.prioridade == "MEDIA" %}selected{% endif %}>
-                Média
-            </option>
-
-            <option value="BAIXA"
-                {% if dados.prioridade == "BAIXA" %}selected{% endif %}>
-                Baixa
-            </option>
-
-        </select>
-
-        <div class="flex gap-2">
-
-            <button type="submit"
-                class="flex-1 bg-indigo-600 text-white rounded-lg p-3 font-semibold">
-
-                Salvar
-
+            <button
+                type="submit"
+                class="flex-1 bg-[#D6AD55] hover:bg-[#E3BF70] text-[#0B1220] rounded-xl p-3 font-bold transition duration-200">
+                Salvar tarefa
             </button>
 
-            <a href="/"
-                class="flex-1 text-center rounded-lg p-3 bg-slate-200">
-
+            <a
+                href="/"
+                class="flex-1 text-center rounded-xl p-3 bg-[#1D3049] hover:bg-[#2A3C54] border border-[#2A3C54] text-[#A7B4C4] hover:text-[#F3F6FA] font-semibold transition duration-200">
                 Cancelar
-
             </a>
 
         </div>
